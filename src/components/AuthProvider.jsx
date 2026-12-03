@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
+import * as authApi from '../api/auth'
 import { setAuthRequiredHandler } from '../api/client'
 import { getHome } from '../api/home'
 import { AuthContext } from './AuthContext'
 
 const GUEST = { status: 'guest', hasChild: false, error: null }
+const NO_CHILD = { status: 'user', hasChild: false, error: null }
 
-// TODO(F-01): 로그인·로그아웃 추가
+// TODO(bombom-be#14): 백엔드에 GET /api/home이 생기면 404 분기와 NO_CHILD를 지운다.
+// 지금은 로그인하지 않으면 401, 로그인하면 404라서 404를 '로그인함, 아이 없음'으로 본다.
+const toAuth = (error) => {
+  if (error.status === 401) return GUEST
+  if (error.status === 404) return NO_CHILD
+  return { status: 'error', hasChild: false, error }
+}
+
+// TODO(F-01): 로그아웃 추가
 export default function AuthProvider({ children }) {
   const [auth, setAuth] = useState({ status: 'loading', hasChild: false, error: null })
 
@@ -15,8 +25,7 @@ export default function AuthProvider({ children }) {
     () =>
       getHome().then(
         (home) => setAuth({ status: 'user', hasChild: home?.child != null, error: null }),
-        (error) =>
-          setAuth(error.status === 401 ? GUEST : { status: 'error', hasChild: false, error }),
+        (error) => setAuth(toAuth(error)),
       ),
     [],
   )
@@ -26,5 +35,10 @@ export default function AuthProvider({ children }) {
     checkAuth()
   }, [checkAuth])
 
-  return <AuthContext value={{ ...auth, checkAuth }}>{children}</AuthContext>
+  const login = async (form) => {
+    await authApi.login(form)
+    await checkAuth()
+  }
+
+  return <AuthContext value={{ ...auth, checkAuth, login }}>{children}</AuthContext>
 }
