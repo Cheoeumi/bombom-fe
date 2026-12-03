@@ -1,12 +1,14 @@
 import { Link, useParams } from 'react-router'
 import CheoumiBubble from '../components/CheoumiBubble'
+import ReadAloudButton from '../components/ReadAloudButton'
 import { DRAWING } from '../constants/images'
 
 // S5 그림책 보기
 // TODO(F-04): 이야기 조회, 쪽 넘기기·썸네일, 그림 진행 조회, 고치기, 이 쪽 빼기, 로딩·에러
-// TODO(F-07): 읽어주기
 export default function StoryPage() {
   const { storyId } = useParams()
+  // TODO(F-04): 이야기 조회 후 현재 쪽의 본문(text)으로 바꾼다. 처음이 한마디는 읽지 않는다.
+  const pageText = '그림책 문장'
 
   return (
     <div className="stack">
@@ -27,12 +29,10 @@ export default function StoryPage() {
             <p>쪽 번호</p>
             <span className="badge">문장 유형</span>
           </div>
-          <p className="story-text">그림책 문장</p>
+          <p className="story-text">{pageText}</p>
           <CheoumiBubble>처음이 한마디</CheoumiBubble>
           <div className="row">
-            <button type="button" className="btn btn-outline btn-small" disabled>
-              읽어주기
-            </button>
+            <ReadAloudButton text={pageText} />
             <button type="button" className="btn btn-outline btn-small" disabled>
               고치기
             </button>
