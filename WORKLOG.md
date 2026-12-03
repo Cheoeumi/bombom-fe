@@ -1,5 +1,14 @@
 # 작업 기록
 
+## 2026-12-04 Vercel 배포와 백엔드 주소 연결 (#10)
+
+- 배포 URL: https://bombom-nine.vercel.app/ (Vercel 프로젝트 `bombom`, `main` 브랜치)
+- 비공개 조직 저장소는 Vercel Hobby로 배포할 수 없어 저장소를 Public으로 변경
+- `vercel.json`의 API 주소를 임시값에서 `https://bombom-be.onrender.com`으로 변경
+- 확인: 배포 URL의 시작 화면, 경로 직접 접속. Render 서버를 직접 호출해 헬스 체크 200, 로그인 200, 로그아웃 204, 로그인 전·로그아웃 후 `/api/home` 401
+- 확인하지 못함: Vercel을 거친 `/api` 호출과 세션 쿠키(재배포 후 확인), 화면에서 로그인(F-01 미구현)
+- 남은 것: 백엔드에 `GET /api/home`이 아직 없어 로그인 후 404. 구현 전에는 로그인해도 다음 화면으로 갈 수 없음
+
 ## 2026-12-04 프런트엔드 기본 틀
 
 - React(Vite) 프로젝트, 라우팅, `AuthProvider`, `ProtectedRoute`, 라벨, 디자인 값, S1~S6 화면 틀
