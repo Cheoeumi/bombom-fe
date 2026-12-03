@@ -33,15 +33,16 @@ src
 └─ styles      tokens.css(색·글자·간격), global.css
 ```
 
-| 화면 | 파일 | 기능 | 남은 일 |
-|---|---|---|---|
-| S1 시작·로그인 | `StartPage.jsx` | F-01 | 백엔드 연결 확인, 필드별 오류 |
-| S2 홈 | `HomePage.jsx` | F-06 | 날짜 형식 |
-| S3 아이 프로필 | `ProfilePage.jsx` | F-02 | 조회·저장 |
-| S4 새 이야기 | `NewStoryPage.jsx` | F-03 | 요약 패널·사진·생성 |
-| S5 그림책 보기 | `StoryPage.jsx` | F-04, F-07 | 폴링·고치기·빼기·읽어주기 |
-| S6 다녀온 뒤 기록 | `VisitPage.jsx` | F-05 | 조회·저장 |
+| 화면 | 파일 | 구현할 기능 |
+|---|---|---|
+| S1 시작·로그인 | `StartPage.jsx` | F-01 |
+| S2 홈 | `HomePage.jsx` | F-06 |
+| S3 아이 프로필 | `ProfilePage.jsx` | F-02 |
+| S4 새 이야기 | `NewStoryPage.jsx` | F-03 |
+| S5 그림책 보기 | `StoryPage.jsx` | F-04, F-07 |
+| S6 다녀온 뒤 기록 | `VisitPage.jsx` | F-05 |
 
+지금은 화면 배치와 입력 칸만 있는 틀이다. API 함수는 로그인 보호에 쓰는 `GET /api/home`만 있다.
 할 일은 각 파일의 `TODO(F-xx)` 주석에 있다. 비활성화된 버튼은 아직 구현하지 않은 기능이다.
 
 ## Vercel 배포

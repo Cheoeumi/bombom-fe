@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { LOGO } from '../constants/images'
-import { useAuth } from './AuthContext'
 
 const MENUS = [
   { to: '/home', label: '홈' },
@@ -10,13 +8,9 @@ const MENUS = [
 ]
 
 export default function Header() {
-  const { logout } = useAuth()
   const { pathname } = useLocation()
-  const [error, setError] = useState('')
   // 그림책 보기·기록 화면에서는 '홈'을 선택된 메뉴로 표시한다 (시안 기준)
   const current = MENUS.some((menu) => menu.to === pathname) ? pathname : '/home'
-
-  const handleLogout = () => logout().catch((e) => setError(e.message))
 
   return (
     <header className="header">
@@ -31,8 +25,8 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        {error && <p className="error-text">{error}</p>}
-        <button type="button" className="btn btn-outline btn-small" onClick={handleLogout}>
+        {/* TODO(F-01): 로그아웃 */}
+        <button type="button" className="btn btn-outline btn-small" disabled>
           로그아웃
         </button>
       </div>

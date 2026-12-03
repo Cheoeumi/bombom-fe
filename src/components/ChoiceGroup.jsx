@@ -13,7 +13,7 @@ export default function ChoiceGroup({ label, options, value, onSelect, variant =
             type="button"
             className="choice"
             aria-pressed={isSelected(code)}
-            onClick={() => onSelect(code)}
+            onClick={onSelect && (() => onSelect(code))}
           >
             {text}
           </button>
