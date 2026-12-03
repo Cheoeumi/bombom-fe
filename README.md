@@ -48,4 +48,4 @@ src
 ## Vercel 배포
 
 1. GitHub에 올린 뒤 Vercel → Add New Project → 저장소 선택 → Deploy (Vite 자동 인식, 환경 변수 없음)
-2. Render 서버 주소가 정해지면 `vercel.json`의 `https://replace-with-render-url.invalid`를 그 주소로 바꿔 다시 배포한다. 바꾸기 전에는 로그인이 되지 않는다
+2. `/api/*` 요청은 `vercel.json`의 `rewrites`로 Render 서버(`https://bombom-be.onrender.com`)에 넘긴다. 서버 주소가 바뀌면 이 값을 바꿔 다시 배포한다
