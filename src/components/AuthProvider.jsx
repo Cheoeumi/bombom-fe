@@ -15,7 +15,6 @@ const toAuth = (error) => {
   return { status: 'error', hasChild: false, error }
 }
 
-// TODO(F-01): 로그아웃 추가
 export default function AuthProvider({ children }) {
   const [auth, setAuth] = useState({ status: 'loading', hasChild: false, error: null })
 
@@ -40,5 +39,15 @@ export default function AuthProvider({ children }) {
     await checkAuth()
   }
 
-  return <AuthContext value={{ ...auth, checkAuth, login }}>{children}</AuthContext>
+  // 서버 세션을 만료시키고 로그아웃 상태로 바꾼다. ProtectedRoute가 '/'로 보낸다.
+  // 서버 호출이 실패해도(이미 만료된 세션 등) 화면은 로그아웃 상태로 둔다.
+  const logout = async () => {
+    try {
+      await authApi.logout()
+    } finally {
+      setAuth(GUEST)
+    }
+  }
+
+  return <AuthContext value={{ ...auth, checkAuth, login, logout }}>{children}</AuthContext>
 }
