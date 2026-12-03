@@ -1,0 +1,17 @@
+# 작업 기록
+
+## 2026-12-04 프런트엔드 기본 틀
+
+- React(Vite) 프로젝트, 라우팅, `AuthProvider`, `ProtectedRoute`, API 함수, 라벨, 디자인 값, S1~S6 화면 틀
+- Vite 새 템플릿의 기본 린터가 oxlint라서 CLAUDE.md 기준인 ESLint + Prettier로 구성
+- 확인: `npm run lint`, `npm run build`, 가짜 API 응답으로 화면 6개를 Chrome에서 확인
+- 확인하지 못함: 실제 백엔드 연결, Vercel 배포. 스펙 5장의 완료 조건은 아직 체크하지 않음
+- 임시 파일: `public/illustrations/`의 표지 3장은 디자인 시안의 장면 그림, `drawing.jpg`는 처음이 그림으로 만든 것. 실제 그림 모델로 만든 파일로 교체 필요
+
+### 정해야 할 것
+
+- 회원가입·로그인 요청·응답 형식, 가입 직후 세션 발급 여부
+- `POST /api/uploads`의 멀티파트 필드 이름
+- S4 '지난번 기록'을 조회할 API (현재 스펙에 없음)
+- 시안 S3의 '그림책 주인공' 선택 (스펙에 없어서 만들지 않음)
+- 그림 생성 실패 시 이미지: 스펙은 '장면 종류별', CLAUDE.md는 `drawing.jpg` 1장 (현재 후자)

@@ -1,0 +1,33 @@
+/* 디자인 값. 화면마다 색을 새로 정하지 않고 여기 값을 쓴다 (웹화면 시안에서 추출) */
+:root {
+  --color-navy: #2f4a7a;
+  --color-text: #1f2d4d;
+  --color-text-sub: #566584;
+  --color-danger: #a3400f;
+  --color-white: #ffffff;
+  --color-sky: #e8f1fb;
+  --color-input: #f7faff;
+  --color-border: #c9dcf2;
+  --color-border-light: #dce7f4;
+  --color-yellow: #ffd84d;
+  --color-yellow-light: #fff4c7;
+  --color-green-light: #dff1e1;
+
+  --font-base: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --text-small: 14px;
+  --text-base: 16px;
+  --text-large: 22px;
+  --text-title: 32px;
+  --text-story: 32px; /* 그림책 문장은 32px 이상 */
+
+  --radius-small: 14px;
+  --radius-large: 24px;
+  --radius-pill: 999px;
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+
+  --page-width: 1120px;
+}
