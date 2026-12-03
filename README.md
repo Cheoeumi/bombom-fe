@@ -42,7 +42,7 @@ src
 | S5 그림책 보기 | `StoryPage.jsx` | F-04, F-07 |
 | S6 다녀온 뒤 기록 | `VisitPage.jsx` | F-05 |
 
-지금은 화면 배치와 입력 칸만 있는 틀이다. API 함수는 로그인 보호에 쓰는 `GET /api/home`만 있다.
+지금은 화면 배치와 입력 칸만 있는 틀이다. API 함수는 로그인 보호에 쓰는 `GET /api/home`과 백엔드 연결 확인용 로그인(`POST /api/auth/login`)만 있다.
 할 일은 각 파일의 `TODO(F-xx)` 주석에 있다. 비활성화된 버튼은 아직 구현하지 않은 기능이다.
 
 ## Vercel 배포
