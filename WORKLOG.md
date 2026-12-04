@@ -1,5 +1,22 @@
 # 작업 기록
 
+## 2026-12-04 S4 새 이야기 (#5)
+
+- `api/uploads.js`: `shrinkImage`(긴 변 1024px, 1MB 이하 JPEG로 줄임, PNG 투명 부분은 흰 배경), `uploadImage`(`POST /api/uploads`, 멀티파트 필드 `file`)
+- `api/client.js`: body가 `FormData`면 JSON으로 바꾸지 않고 그대로 보냄
+- `api/stories.js`의 `createStory`
+- 입력 상태·글자 수 제한, 필수(가는 곳·함께 가는 사람·어떤 일로 가나요?)가 비거나 사진을 올리는 중이면 생성 버튼 비활성
+- 사진은 고르는 즉시 줄여서 올리고 `imageId`를 받아 둠. 미리보기·상태·빼기, 최대 3장, jpg·png만
+- 요약 패널: `GET /api/home`의 아이 정보로 아이·이번 상황·미리 알려줄 것(fears)·견디는 방법(likes). 로딩·에러 상태
+- 생성 중 버튼 문구 "처음이가 그림책을 만들고 있어요", 다시 누를 수 없음. 성공 시 `/stories/{id}`, `AI_TEXT_FAILED`면 "다시 만들기"
+- 확인: `npm run lint`, `npm run build`, 개발 서버에서 `shrinkImage`(4000×3000 PNG 491KB → 1024×768 JPEG 297KB)
+- 확인하지 못함: 실제 업로드·생성 (백엔드 #7·#8 없음, 아이 프로필이 없어 S4 진입 불가), 스펙 F-03 완료 조건
+
+### 정해야 할 것
+
+- 업로드 멀티파트 필드 이름: 프런트는 `file`로 보냄 → 백엔드 #7과 맞춰야 함
+- '지난번 기록'을 조회할 API가 스펙에 없어 요약 패널에서 숨김
+
 ## 2026-12-04 S6 다녀온 뒤 기록 (#8)
 
 - `api/stories.js`의 `getStory`, `api/visits.js`의 `createVisit` (스펙 4장 형식)
