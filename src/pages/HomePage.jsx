@@ -88,7 +88,7 @@ function NoChildHome() {
       <aside className="stack">
         <section className="card card-yellow">
           <h2>우리 아이를 먼저 알려 주세요</h2>
-          <p>부르는 이름, 나이, 힘들어하는 것을 알려 주면 처음이가 아이에게 맞춘 그림책을 만들어요.</p>
+          <p>부르는 이름, 나이, 미리 알려 줄 것을 등록하면 처음이가 아이에게 맞춘 그림책을 만들어요.</p>
           <Link to="/profile" className="btn btn-primary">
             아이 등록하기
           </Link>
@@ -120,7 +120,7 @@ function ChildCard({ child }) {
         </div>
       )}
       <div className="child-info">
-        <p className="sub-text">힘들어하는 것</p>
+        <p className="sub-text">미리 알려 줄 것</p>
         <ul className="choices">
           {child.fears.map((fear) => (
             <li key={fear} className="badge">
