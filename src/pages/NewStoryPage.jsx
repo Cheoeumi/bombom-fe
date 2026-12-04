@@ -252,9 +252,6 @@ export default function NewStoryPage() {
                   ? '다시 만들기'
                   : '처음이에게 부탁하기'}
             </button>
-            <p className="sub-text" role={generating ? 'status' : undefined}>
-              30초에서 1분쯤 걸려요
-            </p>
             <p className="sub-text">봄봄은 치료가 아닌 준비 보조 도구예요.</p>
           </section>
           <CheoumiBubble>
