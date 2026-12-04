@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { deletePage, getStory, updatePageText } from '../api/stories'
 import CheoumiBubble from '../components/CheoumiBubble'
+import DrawingScene from '../components/DrawingScene'
 import ReadAloudButton from '../components/ReadAloudButton'
 import { Empty, ErrorMessage, Loading } from '../components/Status'
 import { DRAWING } from '../constants/images'
@@ -186,19 +187,36 @@ function StoryBook({ storyId }) {
       )}
 
       <div className="columns columns-story">
-        <figure className="scene-frame">
-          <SceneImage className="scene" page={page} alt={`${current + 1}쪽 장면 그림`} />
-          {/* 그리는 중일 때만 안내한다. 실패(FAILED)한 쪽은 문구 없이 기본 그림만 보여 준다 */}
-          {page.imageStatus === 'PENDING' && (
-            <figcaption className="scene-caption" role="status">
-              <strong className="scene-caption-title">
-                <span className="spinner" aria-hidden="true" />
-                처음이가 그리고 있어요
-              </strong>
-              <span className="sub-text">그림이 완성되면 저절로 바뀌어요</span>
-            </figcaption>
-          )}
-        </figure>
+        {/* 쪽 썸네일을 그림 바로 아래에 둔다. 문장 카드가 길어져도 그림과 썸네일 사이가 벌어지지 않는다 */}
+        <div className="story-scene">
+          <figure className="scene-frame">
+            {/* 그리는 중이면 붓을 흔드는 처음이, 완성되면 장면 그림, 실패하면 문구 없이 기본 그림 */}
+            {page.imageStatus === 'PENDING' ? (
+              <DrawingScene />
+            ) : (
+              <SceneImage className="scene" page={page} alt={`${current + 1}쪽 장면 그림`} />
+            )}
+          </figure>
+
+          <nav className="thumbs" aria-label="쪽 목록">
+            {pages.map((item, i) => (
+              <button
+                key={item.pageNo}
+                type="button"
+                className="thumb"
+                aria-current={i === current ? 'page' : undefined}
+                onClick={() => setIndex(i)}
+                disabled={locked}
+              >
+                <span className="thumb-image">
+                  <SceneImage page={item} alt="" />
+                  {item.imageStatus === 'PENDING' && <span className="thumb-badge">그리는 중</span>}
+                </span>
+                {i + 1}쪽
+              </button>
+            ))}
+          </nav>
+        </div>
 
         <section className="card" aria-label="문장 카드">
           <div className="row">
@@ -291,25 +309,6 @@ function StoryBook({ storyId }) {
           </div>
         </section>
       </div>
-
-      <nav className="thumbs" aria-label="쪽 목록">
-        {pages.map((item, i) => (
-          <button
-            key={item.pageNo}
-            type="button"
-            className="thumb"
-            aria-current={i === current ? 'page' : undefined}
-            onClick={() => setIndex(i)}
-            disabled={locked}
-          >
-            <span className="thumb-image">
-              <SceneImage page={item} alt="" />
-              {item.imageStatus === 'PENDING' && <span className="thumb-badge">그리는 중</span>}
-            </span>
-            {i + 1}쪽
-          </button>
-        ))}
-      </nav>
     </div>
   )
 }
