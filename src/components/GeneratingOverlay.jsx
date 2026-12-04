@@ -31,8 +31,8 @@ export default function GeneratingOverlay() {
           <span />
           <span />
         </div>
-        <h2>처음이가 그림책을 만들고 있어요</h2>
-        <p role="status">{STEPS[stepIndex]}</p>
+        {/* 단계별로 바뀌는 안내를 제목으로 보여 준다. 바뀔 때마다 화면 읽기 프로그램이 읽는다 */}
+        <h2 role="status">{STEPS[stepIndex]}</h2>
         <p className="sub-text">이 화면을 닫지 말고 기다려 주세요.</p>
       </div>
     </div>
