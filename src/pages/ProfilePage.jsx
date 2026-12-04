@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createChild, updateChild } from '../api/children'
 import { getHome } from '../api/home'
-import { useAuth } from '../components/AuthContext'
 import CheoumiBubble from '../components/CheoumiBubble'
 import ChoiceGroup from '../components/ChoiceGroup'
 import { ErrorMessage, Loading } from '../components/Status'
@@ -37,7 +36,6 @@ function FieldError({ id, message }) {
 // S3 아이 프로필 (F-02). 아이가 없으면 등록(POST), 있으면 수정(PUT)
 export default function ProfilePage() {
   const navigate = useNavigate()
-  const { checkAuth } = useAuth()
 
   const [load, setLoad] = useState({ status: 'loading', error: null })
   const [reloadKey, setReloadKey] = useState(0)
@@ -68,10 +66,7 @@ export default function ProfilePage() {
         setLoad({ status: 'done', error: null })
       },
       (e) => {
-        if (ignore) return
-        // TODO(bombom-be#14): AuthProvider와 같은 임시 처리. /api/home이 생기면 404 분기를 지운다
-        if (e.status === 404) setLoad({ status: 'done', error: null })
-        else setLoad({ status: 'error', error: e })
+        if (!ignore) setLoad({ status: 'error', error: e })
       },
     )
     return () => {
@@ -121,8 +116,6 @@ export default function ProfilePage() {
     try {
       if (isEdit) await updateChild(childId, body)
       else await createChild(body)
-      // 아이 등록 여부를 다시 확인해야 보호 경로가 /home을 열어 준다
-      await checkAuth()
       navigate('/home')
     } catch (e) {
       setError(e.message)

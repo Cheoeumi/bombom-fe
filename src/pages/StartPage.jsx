@@ -7,14 +7,15 @@ import { CHEOUMI, LOGO } from '../constants/images'
 // S1 시작·로그인
 // TODO(F-01): 회원가입(같은 입력 칸을 가입 모드로 전환)
 export default function StartPage() {
-  const { status, hasChild, login } = useAuth()
+  const { status, login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   if (status === 'loading') return <Loading />
-  if (status === 'user') return <Navigate to={hasChild ? '/home' : '/profile'} replace />
+  // 로그인하면 아이 프로필이 없어도 홈을 먼저 보여 준다 (스펙 2장)
+  if (status === 'user') return <Navigate to="/home" replace />
 
   const handleSubmit = async (event) => {
     event.preventDefault()
