@@ -9,7 +9,7 @@ import { DRAWING } from '../constants/images'
 import { COMPANION, FEELING } from '../constants/labels'
 
 // S6 다녀온 뒤 기록 (F-05)
-// 입력: 다녀온 날(기본 오늘), 오늘 어땠나요?(필수, 3단계), 잘한 점·힘들었던 점(선택, 200자 이내)
+// 입력: 다녀온 날(기본 오늘), 오늘 어땠나요?(필수, 3단계), 잘한 점·다음에 더 알려 줄 것(선택, 200자 이내)
 
 const MAX_LENGTH = 200
 
@@ -117,12 +117,12 @@ export default function VisitPage() {
         />
         <TextField
           id="hardPoints"
-          label="힘들었던 점"
+          label="다음에 더 알려 줄 것"
           value={hardPoints}
           onChange={setHardPoints}
-          placeholder="예: 드릴 소리가 났을 때 귀를 막고 울먹였어요."
+          placeholder="예: 드릴 소리가 나면 귀를 막고 싶어 했어요."
         />
-        <p className="sub-text">힘들었던 장면은 다음 이야기에서 더 자세히, 미리 알려줘요.</p>
+        <p className="sub-text">적어 준 장면은 다음 이야기에서 더 먼저, 더 자세히 알려 줘요.</p>
         {submitError && (
           <p className="error-text" role="alert">
             {submitError}
