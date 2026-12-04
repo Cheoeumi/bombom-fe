@@ -191,8 +191,10 @@ function StoryBook({ storyId }) {
           {/* 그리는 중일 때만 안내한다. 실패(FAILED)한 쪽은 문구 없이 기본 그림만 보여 준다 */}
           {page.imageStatus === 'PENDING' && (
             <figcaption className="scene-caption" role="status">
-              <Dots />
-              <strong>처음이가 그리고 있어요</strong>
+              <strong className="scene-caption-title">
+                <span className="spinner" aria-hidden="true" />
+                처음이가 그리고 있어요
+              </strong>
               <span className="sub-text">그림이 완성되면 저절로 바뀌어요</span>
             </figcaption>
           )}
