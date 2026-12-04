@@ -18,7 +18,7 @@ RULES_VERSION: R2
 | 작업 기록 | `WORKLOG.md` | 기능별 작업 기록, 실패 원인, 포트폴리오 소재 |
 
 - 문서와 코드가 다르면 **스펙이 기준**이다. 코드를 스펙에 맞추거나, 스펙을 바꿔야 하면 먼저 사용자에게 묻는다
-- 기술 스택: React(Vite) · Spring Boot 3 + JPA · PostgreSQL(Neon) · Groq(문장) · Cloudflare Workers AI FLUX.2(그림) · Vercel/Render 배포
+- 기술 스택: React(Vite) · Spring Boot 4 + JPA · PostgreSQL(Neon) · Groq(문장) · Cloudflare Workers AI FLUX.2(그림) · Vercel/Render 배포
 
 ---
 
