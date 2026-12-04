@@ -1,5 +1,14 @@
 # 작업 기록
 
+## 2026-12-04 S6 다녀온 뒤 기록 (#8)
+
+- `api/stories.js`의 `getStory`, `api/visits.js`의 `createVisit` (스펙 4장 형식)
+- 왼쪽 이야기 카드: `GET /api/stories/{storyId}`로 제목·장소·동행자, 1쪽 그림(없으면 `drawing.jpg`). 로딩·에러(다시 시도) 상태
+- 입력: 다녀온 날(기본 오늘, Asia/Seoul, 미래 날짜 불가), 오늘 어땠나요?(필수), 잘한 점·힘들었던 점(200자, 글자 수 표시). 필수가 비면 저장 버튼 비활성
+- 저장 성공 시 `/home`, 실패 시 서버 `message` 표시. "그림책으로"는 저장 없이 S5로 이동
+- 확인: `npm run lint`, `npm run build`
+- 확인하지 못함: 실제 저장·조회 (백엔드 `GET /api/stories/{id}`(be#11), `POST .../visits`(be#13)가 아직 없음), 스펙 F-05 완료 조건
+
 ## 2026-12-04 읽어주기 (#7)
 
 - `components/ReadAloudButton`: Web Speech API(`ko-KR`, 속도 0.9)로 받은 `text`만 읽음. 읽는 중 다시 누르면 멈춤, `text`가 바뀌거나(쪽 넘김) 화면을 떠나면 멈춤
