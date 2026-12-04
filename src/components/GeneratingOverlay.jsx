@@ -26,7 +26,7 @@ export default function GeneratingOverlay() {
     <div className="generating">
       <div className="generating-card card">
         <img className="generating-cheoumi" src={CHEOUMI} alt="" />
-        <div className="generating-dots" aria-hidden="true">
+        <div className="dots" aria-hidden="true">
           <span />
           <span />
           <span />

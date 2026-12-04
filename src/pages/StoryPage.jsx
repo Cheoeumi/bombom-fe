@@ -164,6 +164,14 @@ function StoryBook({ storyId }) {
         </Link>
       </div>
 
+      {hasPending && (
+        <p className="drawing-progress">
+          <Dots />
+          장면 그림 {pages.filter((item) => item.imageStatus === 'DONE').length} / {pages.length}쪽
+          완성
+        </p>
+      )}
+
       {pollError && (
         <div className="row" role="alert">
           <p className="error-text">{pollError.message}</p>
@@ -180,9 +188,12 @@ function StoryBook({ storyId }) {
       <div className="columns columns-story">
         <figure className="scene-frame">
           <SceneImage className="scene" page={page} alt={`${current + 1}쪽 장면 그림`} />
+          {/* 그리는 중일 때만 안내한다. 실패(FAILED)한 쪽은 문구 없이 기본 그림만 보여 준다 */}
           {page.imageStatus === 'PENDING' && (
             <figcaption className="scene-caption" role="status">
-              처음이가 그리고 있어요
+              <Dots />
+              <strong>처음이가 그리고 있어요</strong>
+              <span className="sub-text">그림이 완성되면 저절로 바뀌어요</span>
             </figcaption>
           )}
         </figure>
@@ -289,12 +300,26 @@ function StoryBook({ storyId }) {
             onClick={() => setIndex(i)}
             disabled={locked}
           >
-            <SceneImage page={item} alt="" />
+            <span className="thumb-image">
+              <SceneImage page={item} alt="" />
+              {item.imageStatus === 'PENDING' && <span className="thumb-badge">그리는 중</span>}
+            </span>
             {i + 1}쪽
           </button>
         ))}
       </nav>
     </div>
+  )
+}
+
+// 진행 중 표시용 노란 점 3개 (움직임 줄이기 설정이면 멈춤)
+function Dots() {
+  return (
+    <span className="dots" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
   )
 }
 
