@@ -450,16 +450,56 @@ textarea {
   margin: 0;
 }
 
+/* 장면 그림을 그리는 중(PENDING)일 때 그림 위에 띄우는 안내 */
 .scene-caption {
   position: absolute;
   bottom: var(--space-3);
   left: 50%;
-  padding: var(--space-1) var(--space-3);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: var(--space-2) var(--space-4);
   color: var(--color-navy);
   background: var(--color-white);
+  border: 2px solid var(--color-yellow);
+  border-radius: var(--radius-large);
+  box-shadow: 0 4px 16px rgb(47 74 122 / 0.15);
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.scene-caption strong {
+  font-size: var(--text-large);
+}
+
+/* 그림책 위쪽 장면 그림 진행 상황 (N / M쪽 완성) */
+.drawing-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-navy);
+  background: var(--color-yellow-light);
   border-radius: var(--radius-pill);
   font-weight: 700;
-  transform: translateX(-50%);
+  width: fit-content;
+}
+
+/* 썸네일의 그리는 중 표시 */
+.thumb-image {
+  position: relative;
+  display: block;
+}
+
+.thumb-badge {
+  position: absolute;
+  inset: auto 4px 4px;
+  padding: 2px 6px;
+  color: var(--color-navy);
+  background: var(--color-yellow);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .scene {
@@ -530,12 +570,12 @@ textarea {
   animation: generating-float 2.4s ease-in-out infinite;
 }
 
-.generating-dots {
+.dots {
   display: flex;
   gap: var(--space-1);
 }
 
-.generating-dots span {
+.dots span {
   width: 12px;
   height: 12px;
   border-radius: var(--radius-pill);
@@ -543,11 +583,11 @@ textarea {
   animation: generating-dot 1.2s ease-in-out infinite;
 }
 
-.generating-dots span:nth-child(2) {
+.dots span:nth-child(2) {
   animation-delay: 0.2s;
 }
 
-.generating-dots span:nth-child(3) {
+.dots span:nth-child(3) {
   animation-delay: 0.4s;
 }
 
@@ -576,7 +616,7 @@ textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .generating-cheoumi,
-  .generating-dots span {
+  .dots span {
     animation: none;
   }
 }
