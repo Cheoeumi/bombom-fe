@@ -1,5 +1,13 @@
 # 작업 기록
 
+## 2026-12-04 읽어주기 (#7)
+
+- `components/ReadAloudButton`: Web Speech API(`ko-KR`, 속도 0.9)로 받은 `text`만 읽음. 읽는 중 다시 누르면 멈춤, `text`가 바뀌거나(쪽 넘김) 화면을 떠나면 멈춤
+- 한국어 음성이 없으면 버튼 비활성 + "Chrome에서 열어 주세요" 안내. 음성 목록이 늦게 채워지는 브라우저를 위해 `voiceschanged`를 기다리고 1.5초 뒤 한 번 더 확인
+- S5(`StoryPage`)의 읽어주기 버튼 자리에 연결. 지금은 임시 문장(`pageText`)을 읽고, S5 구현(#6) 때 현재 쪽 본문으로 바꾸면 됨 (처음이 한마디는 넘기지 않음)
+- 확인: `npm run lint`, `npm run build`, 앱 안 브라우저(Chromium)에 한국어 음성(Microsoft Heami) 있음
+- 확인하지 못함: S5 화면에서 실제 재생·멈춤 (아이 프로필이 없어 S5로 들어갈 수 없음). 배포 URL 확인
+
 ## 2026-12-04 로그아웃 (#2)
 
 - `api/auth.js`의 `logout`, `AuthProvider`의 `logout`, 공통 메뉴의 로그아웃 버튼
