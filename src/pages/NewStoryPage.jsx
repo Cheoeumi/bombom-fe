@@ -5,6 +5,7 @@ import { createStory } from '../api/stories'
 import { ACCEPTED_TYPES, shrinkImage, uploadImage } from '../api/uploads'
 import CheoumiBubble from '../components/CheoumiBubble'
 import ChoiceGroup from '../components/ChoiceGroup'
+import GeneratingOverlay from '../components/GeneratingOverlay'
 import { Empty, ErrorMessage, Loading } from '../components/Status'
 import { COMPANION, FEAR, PLACE_TYPE } from '../constants/labels'
 
@@ -135,131 +136,135 @@ export default function NewStoryPage() {
   const placeLabel = placeName.trim() || PLACE_TYPE[placeType]
 
   return (
-    <form className="columns columns-side-right" onSubmit={handleSubmit}>
-      <section className="card">
-        <h1>어디에 처음 가나요?</h1>
-        <p className="sub-text">가는 곳을 알려주면 처음이가 먼저 다녀와서 그림책으로 만들어요.</p>
-        <ChoiceGroup
-          label="가는 곳"
-          variant="box"
-          options={PLACE_TYPE}
-          value={placeType}
-          onSelect={setPlaceType}
-        />
-        <ChoiceGroup
-          label="이번에 함께 가는 사람"
-          options={COMPANION}
-          value={companion}
-          onSelect={setCompanion}
-        />
-        <TextInput
-          id="placeName"
-          label="장소 이름 (선택)"
-          value={placeName}
-          onChange={setPlaceName}
-          maxLength={LIMIT.placeName}
-          placeholder="예: 하늘치과"
-        />
-        <TextInput
-          id="reason"
-          label="어떤 일로 가나요?"
-          value={reason}
-          onChange={setReason}
-          maxLength={LIMIT.reason}
-          placeholder="예: 충치가 생겨서 치료받으러 가요"
-          required
-        />
-        <p className="sub-text">한 줄이면 충분해요. 그림책의 중심 장면이 돼요.</p>
-
-        <div className="field">
-          <label htmlFor="photos">장소 사진 (선택, 최대 {MAX_PHOTOS}장)</label>
-          <input
-            id="photos"
-            type="file"
-            accept={ACCEPTED_TYPES.join(',')}
-            multiple
-            onChange={handleFiles}
-            disabled={photos.length >= MAX_PHOTOS || generating}
-          />
-          {photoNotice && (
-            <p className="error-text" role="alert">
-              {photoNotice}
-            </p>
-          )}
-          {photos.length > 0 && (
-            <ul className="photo-list">
-              {photos.map((photo) => (
-                <li key={photo.key} className="photo-item">
-                  <img src={photo.previewUrl} alt="올린 장소 사진" />
-                  <p className={photo.status === 'error' ? 'error-text' : 'sub-text'}>
-                    {photo.status === 'uploading' && '올리고 있어요'}
-                    {photo.status === 'done' && '올렸어요'}
-                    {photo.status === 'error' && photo.error}
-                  </p>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-small"
-                    onClick={() => removePhoto(photo.key)}
-                    disabled={generating}
-                  >
-                    빼기
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <p className="sub-text">사람 얼굴이 나오지 않은 장소 사진만 올려 주세요.</p>
-
-        <div className="field">
-          <label htmlFor="placeNotes">장소에 대해 아는 것 (선택)</label>
-          <textarea
-            id="placeNotes"
-            rows={4}
-            maxLength={LIMIT.placeNotes}
-            placeholder="예: 대기실에 작은 TV가 있고, 진료실 문은 유리문이에요."
-            value={placeNotes}
-            onChange={(event) => setPlaceNotes(event.target.value)}
-          />
-          <p className="sub-text">
-            {placeNotes.length} / {LIMIT.placeNotes}자
-          </p>
-        </div>
-      </section>
-
-      <aside className="stack">
+    <>
+      {generating && <GeneratingOverlay />}
+      {/* 생성 중에는 아래 입력을 누르거나 키보드로 옮겨 갈 수 없게 한다 */}
+      <form className="columns columns-side-right" onSubmit={handleSubmit} inert={generating}>
         <section className="card">
-          <h2>이렇게 반영해서 만들어요</h2>
-          <Summary
-            child={child}
-            loadError={loadError}
-            onRetry={loadChild}
-            situation={[placeLabel, companion && `${COMPANION[companion]}와 함께`, reason.trim()]}
+          <h1>어디에 처음 가나요?</h1>
+          <p className="sub-text">가는 곳을 알려주면 처음이가 먼저 다녀와서 그림책으로 만들어요.</p>
+          <ChoiceGroup
+            label="가는 곳"
+            variant="box"
+            options={PLACE_TYPE}
+            value={placeType}
+            onSelect={setPlaceType}
           />
-          {submitError && (
-            <p className="error-text" role="alert">
-              {submitError.message}
+          <ChoiceGroup
+            label="이번에 함께 가는 사람"
+            options={COMPANION}
+            value={companion}
+            onSelect={setCompanion}
+          />
+          <TextInput
+            id="placeName"
+            label="장소 이름 (선택)"
+            value={placeName}
+            onChange={setPlaceName}
+            maxLength={LIMIT.placeName}
+            placeholder="예: 하늘치과"
+          />
+          <TextInput
+            id="reason"
+            label="어떤 일로 가나요?"
+            value={reason}
+            onChange={setReason}
+            maxLength={LIMIT.reason}
+            placeholder="예: 충치가 생겨서 치료받으러 가요"
+            required
+          />
+          <p className="sub-text">한 줄이면 충분해요. 그림책의 중심 장면이 돼요.</p>
+
+          <div className="field">
+            <label htmlFor="photos">장소 사진 (선택, 최대 {MAX_PHOTOS}장)</label>
+            <input
+              id="photos"
+              type="file"
+              accept={ACCEPTED_TYPES.join(',')}
+              multiple
+              onChange={handleFiles}
+              disabled={photos.length >= MAX_PHOTOS || generating}
+            />
+            {photoNotice && (
+              <p className="error-text" role="alert">
+                {photoNotice}
+              </p>
+            )}
+            {photos.length > 0 && (
+              <ul className="photo-list">
+                {photos.map((photo) => (
+                  <li key={photo.key} className="photo-item">
+                    <img src={photo.previewUrl} alt="올린 장소 사진" />
+                    <p className={photo.status === 'error' ? 'error-text' : 'sub-text'}>
+                      {photo.status === 'uploading' && '올리고 있어요'}
+                      {photo.status === 'done' && '올렸어요'}
+                      {photo.status === 'error' && photo.error}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-small"
+                      onClick={() => removePhoto(photo.key)}
+                      disabled={generating}
+                    >
+                      빼기
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p className="sub-text">사람 얼굴이 나오지 않은 장소 사진만 올려 주세요.</p>
+
+          <div className="field">
+            <label htmlFor="placeNotes">장소에 대해 아는 것 (선택)</label>
+            <textarea
+              id="placeNotes"
+              rows={4}
+              maxLength={LIMIT.placeNotes}
+              placeholder="예: 대기실에 작은 TV가 있고, 진료실 문은 유리문이에요."
+              value={placeNotes}
+              onChange={(event) => setPlaceNotes(event.target.value)}
+            />
+            <p className="sub-text">
+              {placeNotes.length} / {LIMIT.placeNotes}자
             </p>
-          )}
-          <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
-            {generating
-              ? '처음이가 그림책을 만들고 있어요'
-              : submitError?.code === 'AI_TEXT_FAILED'
-                ? '다시 만들기'
-                : '처음이에게 부탁하기'}
-          </button>
-          <p className="sub-text" role={generating ? 'status' : undefined}>
-            30초에서 1분쯤 걸려요
-          </p>
-          <p className="sub-text">봄봄은 치료가 아닌 준비 보조 도구예요.</p>
+          </div>
         </section>
-        <CheoumiBubble>
-          {placeLabel
-            ? `${placeLabel}에 먼저 다녀올게. 힘들어하는 것도 꼭 알려줄게!`
-            : '어디에 가는지 알려주면 먼저 다녀올게!'}
-        </CheoumiBubble>
-      </aside>
-    </form>
+
+        <aside className="stack">
+          <section className="card">
+            <h2>이렇게 반영해서 만들어요</h2>
+            <Summary
+              child={child}
+              loadError={loadError}
+              onRetry={loadChild}
+              situation={[placeLabel, companion && `${COMPANION[companion]}와 함께`, reason.trim()]}
+            />
+            {submitError && (
+              <p className="error-text" role="alert">
+                {submitError.message}
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
+              {generating
+                ? '처음이가 그림책을 만들고 있어요'
+                : submitError?.code === 'AI_TEXT_FAILED'
+                  ? '다시 만들기'
+                  : '처음이에게 부탁하기'}
+            </button>
+            <p className="sub-text" role={generating ? 'status' : undefined}>
+              30초에서 1분쯤 걸려요
+            </p>
+            <p className="sub-text">봄봄은 치료가 아닌 준비 보조 도구예요.</p>
+          </section>
+          <CheoumiBubble>
+            {placeLabel
+              ? `${placeLabel}에 먼저 다녀올게. 힘들어하는 것도 꼭 알려줄게!`
+              : '어디에 가는지 알려주면 먼저 다녀올게!'}
+          </CheoumiBubble>
+        </aside>
+      </form>
+    </>
   )
 }
 
