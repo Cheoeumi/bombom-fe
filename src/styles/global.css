@@ -359,8 +359,41 @@ textarea {
   object-fit: cover;
 }
 
-.story-card > :not(img) {
+.story-card > :not(img, .story-cover-placeholder) {
   margin: 0 var(--space-2);
+}
+
+.story-grid,
+.child-info .choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 표지 그림을 하나도 불러오지 못했을 때의 자리 표시 */
+.story-cover-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 8 / 5;
+  color: var(--color-navy);
+  background: var(--color-sky);
+  font-weight: 700;
+}
+
+.child-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.child-name {
+  color: var(--color-navy);
+  font-size: var(--text-large);
+}
+
+.child-info {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .child-avatar {
