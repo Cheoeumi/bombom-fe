@@ -1,50 +1,278 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { deletePage, getStory, updatePageText } from '../api/stories'
 import CheoumiBubble from '../components/CheoumiBubble'
 import ReadAloudButton from '../components/ReadAloudButton'
+import { Empty, ErrorMessage, Loading } from '../components/Status'
 import { DRAWING } from '../constants/images'
+import { SENTENCE_TYPE } from '../constants/labels'
 
-// S5 그림책 보기
-// TODO(F-04): 이야기 조회, 쪽 넘기기·썸네일, 그림 진행 조회, 고치기, 이 쪽 빼기, 로딩·에러
+// 그림 진행 조회 간격 (CLAUDE.md 6장, 스펙 F-04)
+const POLL_INTERVAL_MS = 2000
+
+// 다시 불러와도 결과가 같은 에러(남의 이야기, 없는 이야기, 잘못된 주소)에는 "다시 시도"를 두지 않는다
+const canRetry = (error) => ![400, 403, 404].includes(error.status)
+
+// S5 그림책 보기 (F-04)
 export default function StoryPage() {
   const { storyId } = useParams()
-  // TODO(F-04): 이야기 조회 후 현재 쪽의 본문(text)으로 바꾼다. 처음이 한마디는 읽지 않는다.
-  const pageText = '그림책 문장'
+  // 다른 이야기로 바뀌면 쪽 위치·편집 중 문장·그림 진행 조회를 처음부터 다시 시작한다
+  return <StoryBook key={storyId} storyId={storyId} />
+}
+
+function StoryBook({ storyId }) {
+  const [story, setStory] = useState(null)
+  const [loadError, setLoadError] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [pollError, setPollError] = useState(null)
+  const [index, setIndex] = useState(0)
+  const [draft, setDraft] = useState(null) // 고치는 중인 문장. 고치는 중이 아니면 null
+  const [editError, setEditError] = useState(null)
+  const [actionError, setActionError] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  // 처음 불러오기 ("다시 시도"를 누르면 reloadKey가 바뀌어 다시 부른다)
+  useEffect(() => {
+    let ignore = false
+    getStory(storyId).then(
+      (data) => {
+        if (!ignore) setStory(data)
+      },
+      (error) => {
+        if (!ignore) setLoadError(error)
+      },
+    )
+    return () => {
+      ignore = true
+    }
+  }, [storyId, reloadKey])
+
+  // 그림 진행 조회: PENDING인 쪽이 있을 때만, 앞 응답을 받은 뒤 2초 뒤에 다음 요청을 예약한다.
+  // 이야기가 바뀌거나(고치기·빼기 응답 포함) 화면을 떠나면 예약과 늦게 온 응답을 모두 버린다.
+  // 고치는 중인 문장은 draft에 따로 있으므로 조회 응답이 입력을 덮어쓰지 않는다.
+  const hasPending = story?.pages.some((page) => page.imageStatus === 'PENDING') ?? false
+  useEffect(() => {
+    if (!hasPending || pollError) return undefined
+    let ignore = false
+    const timer = setTimeout(() => {
+      getStory(storyId).then(
+        (data) => {
+          if (!ignore) setStory(data)
+        },
+        (error) => {
+          if (!ignore) setPollError(error)
+        },
+      )
+    }, POLL_INTERVAL_MS)
+    return () => {
+      ignore = true
+      clearTimeout(timer)
+    }
+  }, [storyId, story, hasPending, pollError])
+
+  const retryLoad = () => {
+    setLoadError(null)
+    setReloadKey((key) => key + 1)
+  }
+
+  if (loadError) {
+    return (
+      <div className="stack">
+        <BackLink />
+        <ErrorMessage
+          message={loadError.message}
+          onRetry={canRetry(loadError) ? retryLoad : undefined}
+        />
+      </div>
+    )
+  }
+  if (!story) return <Loading message="그림책을 불러오고 있어요" />
+
+  const { pages } = story
+  if (pages.length === 0) {
+    return (
+      <div className="stack">
+        <BackLink />
+        <Empty message="그림책에 보여 줄 쪽이 없어요." />
+      </div>
+    )
+  }
+
+  const current = Math.min(index, pages.length - 1)
+  const page = pages[current]
+  const editing = draft !== null
+  const locked = editing || busy
+  const textError = editError?.fieldErrors?.find((error) => error.field === 'text')?.message
+
+  const startEdit = () => {
+    setDraft(page.text)
+    setEditError(null)
+    setActionError(null)
+  }
+
+  const cancelEdit = () => {
+    setDraft(null)
+    setEditError(null)
+  }
+
+  const saveEdit = async (event) => {
+    event.preventDefault()
+    setBusy(true)
+    setEditError(null)
+    try {
+      const saved = await updatePageText(storyId, page.pageNo, draft)
+      // 고친 쪽의 문장만 바꾼다. 장면 그림은 그대로 둔다
+      setStory((prev) => ({
+        ...prev,
+        pages: prev.pages.map((item) =>
+          item.pageNo === saved.pageNo ? { ...item, text: saved.text } : item,
+        ),
+      }))
+      setDraft(null)
+    } catch (error) {
+      setEditError(error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const removePage = async () => {
+    if (!window.confirm(`${current + 1}쪽을 그림책에서 뺄까요?`)) return
+    setBusy(true)
+    setActionError(null)
+    try {
+      const next = await deletePage(storyId, page.pageNo)
+      // 응답은 번호가 당겨진 이야기 전체. 보던 자리는 남은 쪽 범위 안으로 맞춘다
+      setStory(next)
+      setIndex(Math.max(0, Math.min(current, next.pages.length - 1)))
+    } catch (error) {
+      setActionError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <div className="stack">
       <div className="row">
         <div>
-          <Link to="/home">← 책장으로</Link>
-          <h1>이야기 제목</h1>
+          <BackLink />
+          <h1>{story.title}</h1>
         </div>
         <Link to={`/stories/${storyId}/visit`} className="btn btn-yellow">
           다녀왔어요, 기록하기
         </Link>
       </div>
 
+      {pollError && (
+        <div className="row" role="alert">
+          <p className="error-text">{pollError.message}</p>
+          <button
+            type="button"
+            className="btn btn-outline btn-small"
+            onClick={() => setPollError(null)}
+          >
+            다시 시도
+          </button>
+        </div>
+      )}
+
       <div className="columns columns-story">
-        <img className="scene" src={DRAWING} alt="" />
-        <section className="card">
+        <figure className="scene-frame">
+          <SceneImage className="scene" page={page} alt={`${current + 1}쪽 장면 그림`} />
+          {page.imageStatus === 'PENDING' && (
+            <figcaption className="scene-caption" role="status">
+              처음이가 그리고 있어요
+            </figcaption>
+          )}
+        </figure>
+
+        <section className="card" aria-label="문장 카드">
           <div className="row">
-            <p>쪽 번호</p>
-            <span className="badge">문장 유형</span>
+            <p>
+              {current + 1} / {pages.length}쪽
+            </p>
+            <span className="badge">{SENTENCE_TYPE[page.sentenceType] ?? page.sentenceType}</span>
           </div>
-          <p className="story-text">{pageText}</p>
-          <CheoumiBubble>처음이 한마디</CheoumiBubble>
+
+          {editing ? (
+            <form className="field" onSubmit={saveEdit}>
+              <label htmlFor="page-text">문장 고치기</label>
+              <textarea
+                id="page-text"
+                className="story-text"
+                rows={4}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                aria-invalid={textError ? true : undefined}
+                aria-describedby={editError ? 'page-text-error' : undefined}
+              />
+              {editError && (
+                <p id="page-text-error" className="error-text" role="alert">
+                  {textError ?? editError.message}
+                </p>
+              )}
+              <div className="row">
+                <button type="submit" className="btn btn-primary btn-small" disabled={busy}>
+                  저장
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-small"
+                  onClick={cancelEdit}
+                  disabled={busy}
+                >
+                  취소
+                </button>
+              </div>
+            </form>
+          ) : (
+            <p className="story-text">{page.text}</p>
+          )}
+
+          <CheoumiBubble>{page.guideLine}</CheoumiBubble>
+
           <div className="row">
-            <ReadAloudButton text={pageText} />
-            <button type="button" className="btn btn-outline btn-small" disabled>
+            {/* F-07 읽어주기: 본문 문장만 읽고 처음이 한마디는 읽지 않는다 */}
+            <ReadAloudButton text={page.text} />
+            <button
+              type="button"
+              className="btn btn-outline btn-small"
+              onClick={startEdit}
+              disabled={locked}
+            >
               고치기
             </button>
-            <button type="button" className="btn btn-outline btn-small btn-danger" disabled>
+            <button
+              type="button"
+              className="btn btn-outline btn-small btn-danger"
+              onClick={removePage}
+              disabled={locked}
+            >
               이 쪽 빼기
             </button>
           </div>
+          {actionError && (
+            <p className="error-text" role="alert">
+              {actionError}
+            </p>
+          )}
+
           <div className="row">
-            <button type="button" className="btn btn-outline" disabled>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setIndex(current - 1)}
+              disabled={locked || current === 0}
+            >
               ← 이전 쪽
             </button>
-            <button type="button" className="btn btn-primary" disabled>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setIndex(current + 1)}
+              disabled={locked || current === pages.length - 1}
+            >
               다음 쪽 →
             </button>
           </div>
@@ -52,11 +280,39 @@ export default function StoryPage() {
       </div>
 
       <nav className="thumbs" aria-label="쪽 목록">
-        <button type="button" className="thumb" disabled>
-          <img src={DRAWING} alt="" />
-          1쪽
-        </button>
+        {pages.map((item, i) => (
+          <button
+            key={item.pageNo}
+            type="button"
+            className="thumb"
+            aria-current={i === current ? 'page' : undefined}
+            onClick={() => setIndex(i)}
+            disabled={locked}
+          >
+            <SceneImage page={item} alt="" />
+            {i + 1}쪽
+          </button>
+        ))}
       </nav>
     </div>
+  )
+}
+
+function BackLink() {
+  return <Link to="/home">← 책장으로</Link>
+}
+
+// 장면 그림. 완성(DONE)된 쪽만 서버 그림을 쓰고, 준비 중·실패·불러오기 실패면 기본 일러스트를 쓴다
+function SceneImage({ page, className, alt }) {
+  const [brokenUrl, setBrokenUrl] = useState(null)
+  const ready = page.imageStatus === 'DONE' && page.imageUrl && page.imageUrl !== brokenUrl
+
+  return (
+    <img
+      className={className}
+      src={ready ? page.imageUrl : DRAWING}
+      alt={ready ? alt : ''}
+      onError={ready ? () => setBrokenUrl(page.imageUrl) : undefined}
+    />
   )
 }
