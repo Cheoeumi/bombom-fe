@@ -12,14 +12,15 @@ const STEP_MS = 7000
 
 // S4 이야기 생성 중 화면 전체 로딩 (F-03: 생성 중에는 로딩 문구가 보이고 버튼을 다시 누를 수 없음)
 export default function GeneratingOverlay() {
-  const [seconds, setSeconds] = useState(0)
+  const [stepIndex, setStepIndex] = useState(0)
 
   useEffect(() => {
-    const timer = setInterval(() => setSeconds((value) => value + 1), 1000)
+    const timer = setInterval(
+      () => setStepIndex((index) => Math.min(index + 1, STEPS.length - 1)),
+      STEP_MS,
+    )
     return () => clearInterval(timer)
   }, [])
-
-  const step = STEPS[Math.min(Math.floor((seconds * 1000) / STEP_MS), STEPS.length - 1)]
 
   return (
     <div className="generating">
@@ -31,9 +32,7 @@ export default function GeneratingOverlay() {
           <span />
         </div>
         <h2>처음이가 그림책을 만들고 있어요</h2>
-        {/* 안내 문구가 바뀔 때만 화면 읽기 프로그램이 읽는다 (초 단위 시간은 읽지 않음) */}
-        <p role="status">{step}</p>
-        <p className="sub-text">30초에서 1분쯤 걸려요 · {seconds}초 지났어요</p>
+        <p role="status">{STEPS[stepIndex]}</p>
         <p className="sub-text">이 화면을 닫지 말고 기다려 주세요.</p>
       </div>
     </div>
