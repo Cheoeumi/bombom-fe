@@ -189,7 +189,7 @@ export default function ProfilePage() {
         <p className="sub-text">힘든 순간을 견디는 방법으로 그림책에 넣어요.</p>
 
         <ChoiceGroup
-          label="힘들어하는 것 (여러 개 고를 수 있어요)"
+          label="미리 알려 줄 것 (여러 개 고를 수 있어요)"
           options={FEAR}
           value={form.fears}
           onSelect={toggleFear}

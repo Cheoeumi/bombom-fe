@@ -256,7 +256,7 @@ export default function NewStoryPage() {
           </section>
           <CheoumiBubble>
             {placeLabel
-              ? `${placeLabel}에 먼저 다녀올게. 힘들어하는 것도 꼭 알려줄게!`
+              ? `${placeLabel}에 먼저 다녀올게. 미리 알아 두면 좋은 것도 꼭 알려 줄게!`
               : '어디에 가는지 알려주면 먼저 다녀올게!'}
           </CheoumiBubble>
         </aside>
@@ -265,7 +265,7 @@ export default function NewStoryPage() {
   )
 }
 
-// 오른쪽 요약 패널: 아이, 이번 상황, 미리 알려줄 것(fears), 견디는 방법(likes)
+// 오른쪽 요약 패널: 아이, 이번 상황, 미리 알려 줄 것(fears), 견디는 방법(likes)
 // TODO: '지난번 기록'은 조회할 API가 스펙에 없어 아직 숨긴다 (스펙: 기록이 없으면 칸을 숨김)
 function Summary({ child, loadError, onRetry, situation }) {
   if (loadError) return <ErrorMessage message={loadError.message} onRetry={onRetry} />
@@ -281,7 +281,7 @@ function Summary({ child, loadError, onRetry, situation }) {
       </dd>
       <dt className="sub-text">이번 상황</dt>
       <dd>{filledSituation.length > 0 ? filledSituation.join(' · ') : '아직 고르지 않았어요'}</dd>
-      <dt className="sub-text">미리 알려줄 것</dt>
+      <dt className="sub-text">미리 알려 줄 것</dt>
       <dd>{child.fears?.map((fear) => FEAR[fear]).join(', ')}</dd>
       {child.likes && (
         <>
