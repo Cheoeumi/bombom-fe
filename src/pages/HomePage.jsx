@@ -45,8 +45,8 @@ export default function HomePage() {
   if (error?.code === 'AUTH_REQUIRED') return <Navigate to="/" replace />
   if (error) return <ErrorMessage message={error.message} onRetry={retry} />
   if (!home) return <Loading />
-  // 아이 프로필이 없으면 S3로 (CLAUDE.md 6장)
-  if (!home.child) return <Navigate to="/profile" replace />
+  // 아이 프로필이 없으면 홈에서 아이 등록을 안내한다 (스펙 2장)
+  if (!home.child) return <NoChildHome />
 
   const { child, stories } = home
 
@@ -76,6 +76,28 @@ export default function HomePage() {
             ))}
           </ul>
         )}
+      </section>
+    </div>
+  )
+}
+
+// 아이 프로필이 아직 없을 때의 홈: 아이 등록 안내 + 빈 책장
+function NoChildHome() {
+  return (
+    <div className="columns columns-side-left">
+      <aside className="stack">
+        <section className="card card-yellow">
+          <h2>우리 아이를 먼저 알려 주세요</h2>
+          <p>부르는 이름, 나이, 힘들어하는 것을 알려 주면 처음이가 아이에게 맞춘 그림책을 만들어요.</p>
+          <Link to="/profile" className="btn btn-primary">
+            아이 등록하기
+          </Link>
+        </section>
+      </aside>
+
+      <section className="stack">
+        <h1>아이의 책장</h1>
+        <Empty message="아이를 등록하면 처음 가는 곳 그림책을 만들 수 있어요" />
       </section>
     </div>
   )

@@ -4,26 +4,20 @@ import { setAuthRequiredHandler } from '../api/client'
 import { getHome } from '../api/home'
 import { AuthContext } from './AuthContext'
 
-const GUEST = { status: 'guest', hasChild: false, error: null }
-const NO_CHILD = { status: 'user', hasChild: false, error: null }
+const GUEST = { status: 'guest', error: null }
+const USER = { status: 'user', error: null }
 
-// TODO(bombom-be#14): 백엔드에 GET /api/home이 생기면 404 분기와 NO_CHILD를 지운다.
-// 지금은 로그인하지 않으면 401, 로그인하면 404라서 404를 '로그인함, 아이 없음'으로 본다.
-const toAuth = (error) => {
-  if (error.status === 401) return GUEST
-  if (error.status === 404) return NO_CHILD
-  return { status: 'error', hasChild: false, error }
-}
+const toAuth = (error) => (error.status === 401 ? GUEST : { status: 'error', error })
 
 export default function AuthProvider({ children }) {
-  const [auth, setAuth] = useState({ status: 'loading', hasChild: false, error: null })
+  const [auth, setAuth] = useState({ status: 'loading', error: null })
 
-  // GET /api/home으로 로그인 여부와 아이 등록 여부를 확인한다.
-  // 로그인 직후, 아이 프로필을 저장한 직후에도 불러야 한다.
+  // GET /api/home으로 로그인 여부를 확인한다 (200이면 로그인, 401이면 로그아웃).
+  // 아이 프로필이 없어도(child: null) 로그인 상태이며, 홈에서 아이 등록을 안내한다 (스펙 2장).
   const checkAuth = useCallback(
     () =>
       getHome().then(
-        (home) => setAuth({ status: 'user', hasChild: home?.child != null, error: null }),
+        () => setAuth(USER),
         (error) => setAuth(toAuth(error)),
       ),
     [],
