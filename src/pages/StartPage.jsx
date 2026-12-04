@@ -5,7 +5,7 @@ import { Loading } from '../components/Status'
 import { CHEOUMI, LOGO } from '../constants/images'
 
 // S1 시작·로그인
-// TODO(F-01): 회원가입(같은 입력 칸을 가입 모드로 전환)
+// 회원가입은 범위에서 일단 제외했다 (관리자 계정으로만 로그인). 다시 만들면 같은 입력 칸을 가입 모드로 전환한다
 export default function StartPage() {
   const { status, hasChild, login } = useAuth()
   const [email, setEmail] = useState('')
@@ -88,9 +88,6 @@ export default function StartPage() {
         )}
         <button type="submit" className="btn btn-primary" disabled={submitting}>
           로그인
-        </button>
-        <button type="button" className="btn btn-yellow" disabled>
-          처음이에요, 회원가입할게요
         </button>
         <p className="sub-text">아이 사진이나 실명 없이도 시작할 수 있어요.</p>
       </form>
