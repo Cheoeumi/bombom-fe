@@ -359,8 +359,41 @@ textarea {
   object-fit: cover;
 }
 
-.story-card > :not(img) {
+.story-card > :not(img, .story-cover-placeholder) {
   margin: 0 var(--space-2);
+}
+
+.story-grid,
+.child-info .choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 표지 그림을 하나도 불러오지 못했을 때의 자리 표시 */
+.story-cover-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 8 / 5;
+  color: var(--color-navy);
+  background: var(--color-sky);
+  font-weight: 700;
+}
+
+.child-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.child-name {
+  color: var(--color-navy);
+  font-size: var(--text-large);
+}
+
+.child-info {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .child-avatar {
@@ -412,6 +445,23 @@ textarea {
 }
 
 /* S5 그림책 보기 */
+.scene-frame {
+  position: relative;
+  margin: 0;
+}
+
+.scene-caption {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-navy);
+  background: var(--color-white);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
 .scene {
   width: 100%;
   height: 560px;
@@ -436,6 +486,11 @@ textarea {
   border: 2px solid var(--color-border-light);
   border-radius: var(--radius-small);
   cursor: pointer;
+}
+
+.thumb:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .thumb[aria-current='page'] {
