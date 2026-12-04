@@ -13,7 +13,8 @@
   --color-yellow-light: #fff4c7;
   --color-green-light: #dff1e1;
 
-  --font-base: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-base:
+    'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --text-small: 14px;
   --text-base: 16px;
   --text-large: 22px;

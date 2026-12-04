@@ -1,5 +1,11 @@
 # 작업 기록
 
+## 2026-12-04 글꼴 Pretendard 적용 (#19)
+
+- `pretendard` npm 패키지(1.3.9)의 가변 글꼴 dynamic subset을 `main.jsx`에서 불러와 앱에 포함 (외부 CDN 없음, 쓰는 글자 범위만 받음)
+- `--font-base`를 `'Pretendard Variable', Pretendard, …`로 변경. 기존 `IBM Plex Sans KR`은 불러오는 곳이 없어 실제로는 시스템 글꼴이 보이고 있었음
+- 확인: `npm run lint`, `npm run build`, 개발 서버 S1에서 `font-family`와 Pretendard 글꼴 로드(subset 9개) 확인
+
 ## 2026-12-04 S4 새 이야기 (#5)
 
 - `api/uploads.js`: `shrinkImage`(긴 변 1024px, 1MB 이하 JPEG로 줄임, PNG 투명 부분은 흰 배경), `uploadImage`(`POST /api/uploads`, 멀티파트 필드 `file`)
