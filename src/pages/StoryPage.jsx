@@ -265,7 +265,8 @@ function StoryBook({ storyId }) {
 
           <div className="row">
             {/* F-07 읽어주기: 본문 문장만 읽고 처음이 한마디는 읽지 않는다 */}
-            <ReadAloudButton text={page.text} />
+            {/* 쪽마다 새로 만들어, 두 쪽의 문장이 같아도 쪽을 넘기면 읽기가 멈추게 한다 */}
+            <ReadAloudButton key={page.pageNo} text={page.text} />
             <button
               type="button"
               className="btn btn-outline btn-small"
@@ -278,7 +279,8 @@ function StoryBook({ storyId }) {
               type="button"
               className="btn btn-outline btn-small btn-danger"
               onClick={removePage}
-              disabled={locked}
+              disabled={locked || pages.length === 1}
+              title={pages.length === 1 ? '마지막 1쪽은 뺄 수 없어요' : undefined}
             >
               이 쪽 빼기
             </button>

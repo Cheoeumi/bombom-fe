@@ -211,16 +211,14 @@ export default function ProfilePage() {
           >
             {submitting ? '저장하고 있어요' : '저장하기'}
           </button>
-          {isEdit && (
-            <button
-              type="button"
-              className="btn btn-outline"
-              disabled={submitting}
-              onClick={() => navigate('/home')}
-            >
-              취소
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn btn-outline"
+            disabled={submitting}
+            onClick={() => navigate('/home')}
+          >
+            취소
+          </button>
         </div>
       </form>
 
