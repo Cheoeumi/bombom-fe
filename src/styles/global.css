@@ -378,6 +378,39 @@ textarea {
   margin: 0 auto;
 }
 
+/* S4 새 이야기 */
+.photo-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-item {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.photo-item img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-small);
+}
+
+.summary {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.summary dd {
+  margin: 0 0 var(--space-1);
+}
+
 /* S5 그림책 보기 */
 .scene-frame {
   position: relative;

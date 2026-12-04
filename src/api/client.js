@@ -18,14 +18,16 @@ export function setAuthRequiredHandler(handler) {
   onAuthRequired = handler
 }
 
+// body가 FormData(파일 업로드)면 그대로 보내고, 그 밖의 값은 JSON으로 보낸다.
 export async function request(path, { method = 'GET', body } = {}) {
+  const isForm = body instanceof FormData
   let response
   let text
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     })
     text = await response.text()
   } catch {

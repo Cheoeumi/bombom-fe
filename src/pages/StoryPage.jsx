@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { deletePage, getStory, updatePageText } from '../api/stories'
 import CheoumiBubble from '../components/CheoumiBubble'
+import ReadAloudButton from '../components/ReadAloudButton'
 import { Empty, ErrorMessage, Loading } from '../components/Status'
 import { DRAWING } from '../constants/images'
 import { SENTENCE_TYPE } from '../constants/labels'
@@ -232,10 +233,8 @@ function StoryBook({ storyId }) {
           <CheoumiBubble>{page.guideLine}</CheoumiBubble>
 
           <div className="row">
-            {/* TODO(F-07): 읽어주기는 팀원 이슈 #7(PR #16)에서 붙인다 */}
-            <button type="button" className="btn btn-outline btn-small" disabled>
-              읽어주기
-            </button>
+            {/* F-07 읽어주기: 본문 문장만 읽고 처음이 한마디는 읽지 않는다 */}
+            <ReadAloudButton text={page.text} />
             <button
               type="button"
               className="btn btn-outline btn-small"
