@@ -5,7 +5,7 @@ import { createStory } from '../api/stories'
 import { ACCEPTED_TYPES, shrinkImage, uploadImage } from '../api/uploads'
 import CheoumiBubble from '../components/CheoumiBubble'
 import ChoiceGroup from '../components/ChoiceGroup'
-import { ErrorMessage, Loading } from '../components/Status'
+import { Empty, ErrorMessage, Loading } from '../components/Status'
 import { COMPANION, FEAR, PLACE_TYPE } from '../constants/labels'
 
 // S4 새 이야기 (F-03)
@@ -19,8 +19,8 @@ let photoKey = 0
 export default function NewStoryPage() {
   const navigate = useNavigate()
 
-  // 요약 패널에 쓸 아이 정보 (GET /api/home)
-  const [child, setChild] = useState(null)
+  // 요약 패널에 쓸 아이 정보 (GET /api/home). undefined: 불러오는 중, null: 아이 없음
+  const [child, setChild] = useState(undefined)
   const [loadError, setLoadError] = useState(null)
 
   const [placeType, setPlaceType] = useState('')
@@ -30,6 +30,8 @@ export default function NewStoryPage() {
   const [placeNotes, setPlaceNotes] = useState('')
   // { key, previewUrl, status: 'uploading' | 'done' | 'error', imageId, error }
   const [photos, setPhotos] = useState([])
+  // 사진을 고를 때 걸러 낸 파일 안내 (형식 오류, 3장 초과)
+  const [photoNotice, setPhotoNotice] = useState('')
 
   const [generating, setGenerating] = useState(false)
   const [submitError, setSubmitError] = useState(null)
@@ -69,17 +71,21 @@ export default function NewStoryPage() {
   const handleFiles = async (event) => {
     const files = Array.from(event.target.files ?? [])
     event.target.value = ''
+
+    // jpg·png가 아닌 파일과 3장을 넘는 파일은 올리지 않고 알려 준다
+    const images = files.filter((file) => ACCEPTED_TYPES.includes(file.type))
     const room = MAX_PHOTOS - photos.length
-    for (const file of files.slice(0, room)) {
+    const accepted = images.slice(0, room)
+    const notices = []
+    if (images.length < files.length) notices.push('jpg, png 사진만 올릴 수 있어요.')
+    if (images.length > room) {
+      notices.push(`사진은 최대 ${MAX_PHOTOS}장까지라 ${images.length - room}장은 빼고 올렸어요.`)
+    }
+    setPhotoNotice(notices.join(' '))
+
+    for (const file of accepted) {
       const key = ++photoKey
       const previewUrl = URL.createObjectURL(file)
-      if (!ACCEPTED_TYPES.includes(file.type)) {
-        setPhotos((current) => [
-          ...current,
-          { key, previewUrl, status: 'error', error: 'jpg, png 사진만 올릴 수 있어요.' },
-        ])
-        continue
-      }
       setPhotos((current) => [...current, { key, previewUrl, status: 'uploading' }])
       try {
         const blob = await shrinkImage(file)
@@ -175,6 +181,11 @@ export default function NewStoryPage() {
             onChange={handleFiles}
             disabled={photos.length >= MAX_PHOTOS || generating}
           />
+          {photoNotice && (
+            <p className="error-text" role="alert">
+              {photoNotice}
+            </p>
+          )}
           {photos.length > 0 && (
             <ul className="photo-list">
               {photos.map((photo) => (
@@ -256,7 +267,8 @@ export default function NewStoryPage() {
 // TODO: '지난번 기록'은 조회할 API가 스펙에 없어 아직 숨긴다 (스펙: 기록이 없으면 칸을 숨김)
 function Summary({ child, loadError, onRetry, situation }) {
   if (loadError) return <ErrorMessage message={loadError.message} onRetry={onRetry} />
-  if (!child) return <Loading message="아이 정보를 불러오고 있어요" />
+  if (child === undefined) return <Loading message="아이 정보를 불러오고 있어요" />
+  if (child === null) return <Empty message="아이 프로필을 먼저 등록해 주세요." />
 
   const filledSituation = situation.filter(Boolean)
   return (
