@@ -1,5 +1,53 @@
 # 작업 기록
 
+## 2026-12-04 글꼴 Pretendard 적용 (#19)
+
+- `pretendard` npm 패키지(1.3.9)의 가변 글꼴 dynamic subset을 `main.jsx`에서 불러와 앱에 포함 (외부 CDN 없음, 쓰는 글자 범위만 받음)
+- `--font-base`를 `'Pretendard Variable', Pretendard, …`로 변경. 기존 `IBM Plex Sans KR`은 불러오는 곳이 없어 실제로는 시스템 글꼴이 보이고 있었음
+- 확인: `npm run lint`, `npm run build`, 개발 서버 S1에서 `font-family`와 Pretendard 글꼴 로드(subset 9개) 확인
+
+## 2026-12-04 S4 새 이야기 (#5)
+
+- `api/uploads.js`: `shrinkImage`(긴 변 1024px, 1MB 이하 JPEG로 줄임, PNG 투명 부분은 흰 배경), `uploadImage`(`POST /api/uploads`, 멀티파트 필드 `file`)
+- `api/client.js`: body가 `FormData`면 JSON으로 바꾸지 않고 그대로 보냄
+- `api/stories.js`의 `createStory`
+- 입력 상태·글자 수 제한, 필수(가는 곳·함께 가는 사람·어떤 일로 가나요?)가 비거나 사진을 올리는 중이면 생성 버튼 비활성
+- 사진은 고르는 즉시 줄여서 올리고 `imageId`를 받아 둠. 미리보기·상태·빼기, 최대 3장, jpg·png만
+- 요약 패널: `GET /api/home`의 아이 정보로 아이·이번 상황·미리 알려줄 것(fears)·견디는 방법(likes). 로딩·에러 상태
+- 생성 중 버튼 문구 "처음이가 그림책을 만들고 있어요", 다시 누를 수 없음. 성공 시 `/stories/{id}`, `AI_TEXT_FAILED`면 "다시 만들기"
+- 확인: `npm run lint`, `npm run build`, 개발 서버에서 `shrinkImage`(4000×3000 PNG 491KB → 1024×768 JPEG 297KB)
+- 확인하지 못함: 실제 업로드·생성 (백엔드 #7·#8 없음, 아이 프로필이 없어 S4 진입 불가), 스펙 F-03 완료 조건
+
+### 정해야 할 것
+
+- 업로드 멀티파트 필드 이름: 프런트는 `file`로 보냄 → 백엔드 #7과 맞춰야 함
+- '지난번 기록'을 조회할 API가 스펙에 없어 요약 패널에서 숨김
+
+## 2026-12-04 S6 다녀온 뒤 기록 (#8)
+
+- `api/stories.js`의 `getStory`, `api/visits.js`의 `createVisit` (스펙 4장 형식)
+- 왼쪽 이야기 카드: `GET /api/stories/{storyId}`로 제목·장소·동행자, 1쪽 그림(없으면 `drawing.jpg`). 로딩·에러(다시 시도) 상태
+- 입력: 다녀온 날(기본 오늘, Asia/Seoul, 미래 날짜 불가), 오늘 어땠나요?(필수), 잘한 점·힘들었던 점(200자, 글자 수 표시). 필수가 비면 저장 버튼 비활성
+- 저장 성공 시 `/home`, 실패 시 서버 `message` 표시. "그림책으로"는 저장 없이 S5로 이동
+- 확인: `npm run lint`, `npm run build`
+- 확인하지 못함: 실제 저장·조회 (백엔드 `GET /api/stories/{id}`(be#11), `POST .../visits`(be#13)가 아직 없음), 스펙 F-05 완료 조건
+
+## 2026-12-04 읽어주기 (#7)
+
+- `components/ReadAloudButton`: Web Speech API(`ko-KR`, 속도 0.9)로 받은 `text`만 읽음. 읽는 중 다시 누르면 멈춤, `text`가 바뀌거나(쪽 넘김) 화면을 떠나면 멈춤
+- 한국어 음성이 없으면 버튼 비활성 + "Chrome에서 열어 주세요" 안내. 음성 목록이 늦게 채워지는 브라우저를 위해 `voiceschanged`를 기다리고 1.5초 뒤 한 번 더 확인
+- S5(`StoryPage`)의 읽어주기 버튼 자리에 연결. 지금은 임시 문장(`pageText`)을 읽고, S5 구현(#6) 때 현재 쪽 본문으로 바꾸면 됨 (처음이 한마디는 넘기지 않음)
+- 확인: `npm run lint`, `npm run build`, 앱 안 브라우저(Chromium)에 한국어 음성(Microsoft Heami) 있음
+- 확인하지 못함: S5 화면에서 실제 재생·멈춤 (아이 프로필이 없어 S5로 들어갈 수 없음). 배포 URL 확인
+
+## 2026-12-04 로그아웃 (#2)
+
+- `api/auth.js`의 `logout`, `AuthProvider`의 `logout`, 공통 메뉴의 로그아웃 버튼
+- 로그아웃은 서버 호출이 실패해도 화면을 로그아웃 상태로 바꾸고, `replace`로 S1에 이동해 뒤로 가기로 보호 화면에 돌아가지 않게 함
+- 회원가입은 범위에서 일단 제외 (관리자 계정으로만 로그인). '회원가입할게요' 버튼은 비활성 그대로 둠
+- 확인: 로컬 화면 + 로컬 백엔드(Neon DB). 로그인 → `/profile`, 로그아웃 204 → `/`, 뒤로 가기 기록 없음, 로그아웃 후 `/profile` 직접 접속 시 `/`로 이동
+- 확인하지 못함: 배포 URL에서 다시 확인
+
 ## 2026-12-04 백엔드 연결 확인용 로그인 (#2 일부)
 
 - 목적: 화면에서 배포 백엔드에 연결되는지 확인. F-01의 실제 구현(회원가입·로그아웃 포함)은 #2에서 이어서 진행
