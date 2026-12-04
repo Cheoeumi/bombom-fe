@@ -450,50 +450,60 @@ textarea {
   margin: 0;
 }
 
-/* 장면 그림을 그리는 중(PENDING)일 때 그림 위에 띄우는 안내 */
-.scene-caption {
-  position: absolute;
-  bottom: var(--space-3);
-  left: 50%;
+/* 왼쪽 칸: 장면 그림 + 바로 아래 쪽 썸네일 */
+.story-scene {
   display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: var(--space-2) var(--space-4);
-  color: var(--color-navy);
-  background: var(--color-white);
-  border: 2px solid var(--color-yellow);
-  border-radius: var(--radius-large);
-  box-shadow: 0 4px 16px rgb(47 74 122 / 0.15);
-  text-align: center;
-  transform: translateX(-50%);
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-.scene-caption-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--text-large);
+/* 그리는 중(PENDING): 붓을 흔드는 처음이 (DrawingScene) */
+.drawing-scene {
+  display: block;
+  overflow: hidden;
 }
 
-/* 작은 회전 로딩 표시 */
-.spinner {
-  width: 22px;
-  height: 22px;
-  border: 3px solid var(--color-border);
-  border-top-color: var(--color-navy);
-  border-radius: var(--radius-pill);
-  animation: spinner-turn 0.8s linear infinite;
+.drawing-scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-@keyframes spinner-turn {
+/* 붓은 처음이 오른손(그룹의 원점)을 축으로 흔든다 */
+.drawing-brush {
+  transform-origin: 0 0;
+  animation: brush-wave 0.9s ease-in-out infinite alternate;
+}
+
+/* 스케치북 위 붓 자국이 칠해졌다 지워졌다 한다 */
+.drawing-stroke {
+  stroke-dasharray: 130;
+  animation: stroke-paint 1.8s ease-in-out infinite;
+}
+
+@keyframes brush-wave {
+  from {
+    transform: rotate(-14deg);
+  }
   to {
-    transform: rotate(360deg);
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes stroke-paint {
+  0% {
+    stroke-dashoffset: 130;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 3s;
+  .drawing-brush,
+  .drawing-stroke {
+    animation: none;
   }
 }
 
@@ -518,13 +528,16 @@ textarea {
 
 .thumb-badge {
   position: absolute;
-  inset: auto 4px 4px;
-  padding: 2px 6px;
+  inset: auto 3px 3px;
+  padding: 1px 4px;
   color: var(--color-navy);
   background: var(--color-yellow);
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-align: center;
 }
 
 .scene {
@@ -539,14 +552,17 @@ textarea {
   font-size: var(--text-story);
 }
 
+/* 그림 아래 한 줄. 이야기는 최대 8쪽이라 8칸으로 나눈다 */
 .thumbs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: var(--space-1);
 }
 
 .thumb {
-  width: 110px;
-  padding: 6px;
+  width: 100%;
+  padding: 4px;
+  font-size: var(--text-small);
   background: var(--color-white);
   border: 2px solid var(--color-border-light);
   border-radius: var(--radius-small);
