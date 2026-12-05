@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { deletePage, getStory, updatePageText } from '../api/stories'
 import CheoumiBubble from '../components/CheoumiBubble'
@@ -31,6 +31,12 @@ function StoryBook({ storyId }) {
   const [editError, setEditError] = useState(null)
   const [actionError, setActionError] = useState(null)
   const [busy, setBusy] = useState(false)
+  // 이어 읽기 중인지. 한 쪽을 다 읽으면 잠깐 쉬고 다음 쪽으로 넘겨 이어 읽는다
+  const [reading, setReading] = useState(false)
+  const advanceTimer = useRef(null)
+
+  // 화면을 떠나면 다음 쪽으로 넘기려던 예약을 지운다
+  useEffect(() => () => clearTimeout(advanceTimer.current), [])
 
   // 처음 불러오기 ("다시 시도"를 누르면 reloadKey가 바뀌어 다시 부른다)
   useEffect(() => {
@@ -105,7 +111,30 @@ function StoryBook({ storyId }) {
   const locked = editing || busy
   const textError = editError?.fieldErrors?.find((error) => error.field === 'text')?.message
 
+  // 이어 읽기를 그만둔다 (직접 쪽을 넘기거나, 멈추거나, 고치기·빼기를 누를 때)
+  const stopReading = () => {
+    clearTimeout(advanceTimer.current)
+    setReading(false)
+  }
+
+  // 직접 쪽을 넘기면 읽기를 멈춘다 (F-07)
+  const goTo = (nextIndex) => {
+    stopReading()
+    setIndex(nextIndex)
+  }
+
+  // 한 쪽을 다 읽었을 때: 다음 쪽이 있으면 1초 쉬고 넘겨 이어 읽고, 마지막 쪽이면 멈춘다
+  const handleReadFinish = () => {
+    if (current >= pages.length - 1) {
+      setReading(false)
+      return
+    }
+    clearTimeout(advanceTimer.current)
+    advanceTimer.current = setTimeout(() => setIndex(current + 1), 1000)
+  }
+
   const startEdit = () => {
+    stopReading()
     setDraft(page.text)
     setEditError(null)
     setActionError(null)
@@ -138,6 +167,7 @@ function StoryBook({ storyId }) {
   }
 
   const removePage = async () => {
+    stopReading()
     if (!window.confirm(`${current + 1}쪽을 그림책에서 뺄까요?`)) return
     setBusy(true)
     setActionError(null)
@@ -205,7 +235,7 @@ function StoryBook({ storyId }) {
                 type="button"
                 className="thumb"
                 aria-current={i === current ? 'page' : undefined}
-                onClick={() => setIndex(i)}
+                onClick={() => goTo(i)}
                 disabled={locked}
               >
                 <span className="thumb-image">
@@ -266,7 +296,15 @@ function StoryBook({ storyId }) {
           <div className="row">
             {/* F-07 읽어주기: 본문 문장만 읽고 처음이 한마디는 읽지 않는다 */}
             {/* 쪽마다 새로 만들어, 두 쪽의 문장이 같아도 쪽을 넘기면 읽기가 멈추게 한다 */}
-            <ReadAloudButton key={page.pageNo} text={page.text} />
+            {/* 이어 읽기 중이면 새 쪽의 버튼이 바로 읽기 시작하고, 다 읽으면 다음 쪽으로 넘긴다 */}
+            <ReadAloudButton
+              key={page.pageNo}
+              text={page.text}
+              autoStart={reading && !locked}
+              onStart={() => setReading(true)}
+              onStop={stopReading}
+              onFinish={handleReadFinish}
+            />
             <button
               type="button"
               className="btn btn-outline btn-small"
@@ -295,7 +333,7 @@ function StoryBook({ storyId }) {
             <button
               type="button"
               className="btn btn-outline"
-              onClick={() => setIndex(current - 1)}
+              onClick={() => goTo(current - 1)}
               disabled={locked || current === 0}
             >
               ← 이전 쪽
@@ -303,7 +341,7 @@ function StoryBook({ storyId }) {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => setIndex(current + 1)}
+              onClick={() => goTo(current + 1)}
               disabled={locked || current === pages.length - 1}
             >
               다음 쪽 →
