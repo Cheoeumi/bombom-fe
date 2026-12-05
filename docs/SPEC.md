@@ -26,7 +26,7 @@
 - **세션 쿠키:** 프런트(Vercel)와 서버(Render)의 도메인이 다르다. Vercel `rewrites`로 `/api/*` 요청을 Render로 넘겨 같은 도메인처럼 동작시키고, 쿠키·CORS 문제를 피한다
 - **이미지 저장:** Render Free 인스턴스는 재시작하면 서버 디스크의 파일이 사라진다. 업로드 사진과 생성된 장면 그림은 모두 Neon DB의 `images` 테이블에 바이트로 저장한다
 - **이미지 크기:** 업로드 사진은 프런트에서 긴 변 1024px, 1MB 이하로 줄여 올린다. 장면 그림은 768×768로 생성해 DB 용량과 뉴런 사용량을 줄인다
-- **콜드 스타트:** Render Free는 15분간 요청이 없으면 잠들고, 첫 요청에 수십 초가 걸린다. 시연 영상 녹화 전에 한 번 접속해 깨워 둔다
+- **콜드 스타트:** Render Free는 15분간 요청이 없으면 잠들고, 다시 켜지는 데 1~2분이 걸린다. GitHub Actions(`keep-alive`)가 10분마다 `/api/health`를 불러 잠들지 않게 하고, Docker 이미지에서 jar 풀기·CDS·JIT 단계 낮추기로 시작 시간을 줄인다. 그래도 시연 영상 녹화 전에는 한 번 접속해 깨워 둔다
 - **비밀 값:** `GROQ_API_KEY`, `CF_ACCOUNT_ID`, `CF_API_TOKEN`, DB 접속 정보는 Render 환경 변수로만 관리하고 저장소에 올리지 않는다
 - **무료 사용량:** 장면 그림 1장(768×768, 참고 이미지 3장)은 약 100뉴런으로, 하루 약 100장(5쪽 이야기 약 20개)을 만들 수 있다. 테스트할 때 같은 이야기를 반복 생성하지 않도록 주의한다
 
@@ -55,15 +55,15 @@
 
 | ID | 화면 | 주요 요소 | 관련 기능 |
 |---|---|---|---|
-| S1 | 시작·로그인 | 봄봄 로고와 캐치프레이즈, 서비스 소개, 3단계 안내(아이 정보 입력 → 가는 곳 고르기 → 그림책 함께 보기), 이메일·비밀번호, 로그인 버튼, "처음이에요, 회원가입할게요" 버튼, "아이 사진이나 실명 없이도 시작할 수 있어요" 안내 | F-01 |
+| S1 | 시작·로그인 | 봄봄 로고와 캐치프레이즈, 서비스 소개, 3단계 안내(아이 정보 입력 → 가는 곳 고르기 → 그림책 함께 보기), 이메일·비밀번호, 로그인 버튼, "처음이에요, 회원가입할게요" 버튼(MVP에서는 숨김, 8장 변경 이력), "아이 사진이나 실명 없이도 시작할 수 있어요" 안내 | F-01 |
 | S2 | 홈 (아이의 책장) | 아이 프로필 카드(캐릭터, 이름, 나이, 좋아하는 것, 미리 알려 줄 것, 아이 정보 수정), 새 이야기 안내 카드, "OO이의 책장" 이야기 카드 목록(표지 그림, 제목, 날짜·동행자·쪽 수, 다녀왔는지 상태) | F-06 |
 | S3 | 아이 프로필 | 부르는 이름, 나이, 성별, 좋아하는 것, 미리 알려 줄 것(8개 칩 복수 선택), 저장·취소. 오른쪽에 "그림책에 이렇게 나와요" 캐릭터 미리보기, 개인정보 안내 | F-02 |
-| S4 | 새 이야기 | 가는 곳(치과·미용실·마트), 함께 가는 사람(엄마·아빠), 장소 이름, 어떤 일로 가나요?, 장소 사진(최대 3장), 장소에 대해 아는 것. 오른쪽에 반영 요약 패널(아이, 이번 상황, 미리 알려줄 것, 견디는 방법, 지난번 기록), 생성 버튼, "30초에서 1분쯤 걸려요" 안내, 처음이 말풍선 | F-03 |
+| S4 | 새 이야기 | 가는 곳(치과·미용실·마트), 함께 가는 사람(엄마·아빠), 장소 이름, 어떤 일로 가나요?, 장소 사진(최대 3장), 장소에 대해 아는 것. 오른쪽에 반영 요약 패널(아이, 이번 상황, 미리 알려 줄 것, 견디는 방법, 지난번 기록), 생성 버튼, 처음이 말풍선 | F-03 |
 | S5 | 그림책 보기 | 책장으로 돌아가기, 이야기 제목, "다녀왔어요, 기록하기" 버튼. 왼쪽 큰 장면 그림, 오른쪽 문장 카드(쪽 번호, 문장 유형, 문장, 처음이 한마디, 읽어주기·고치기·이 쪽 빼기, 이전·다음 쪽). 아래 쪽 썸네일 | F-04, F-07 |
 | S6 | 다녀온 뒤 기록 | 왼쪽에 이야기 카드와 처음이 말풍선. 오른쪽에 다녀온 날, 오늘 어땠나요?(3단계), 잘한 점, 다음에 더 알려 줄 것, 기록 저장하기, 그림책으로 | F-05 |
 
-- 로그인 후 첫 화면은 S2. `GET /api/home` 응답의 `child`가 `null`이면(아이 프로필 없음) S3으로 이동
-- 회원가입은 S1에서 같은 입력 칸을 가입 모드로 바꿔 처리한다 (별도 화면 없음)
+- 로그인 후 첫 화면은 항상 S2. `GET /api/home` 응답의 `child`가 `null`이면(아이 프로필 없음) S2에 아이 등록 안내 카드와 "아이 등록하기" 버튼(→ S3)을 보여 준다
+- 회원가입은 S1에서 같은 입력 칸을 가입 모드로 바꿔 처리한다 (별도 화면 없음). MVP 시연에서는 미루고 관리자 계정으로만 로그인한다
 
 ---
 
@@ -97,7 +97,11 @@
 
 ### 정해 둘 것
 
-- **캐릭터 설명 (`character_desc`):** 프로필을 저장할 때 서버가 성별·나이로 영어 캐릭터 설명을 한 번 만들어 저장한다 (예: `a 7-year-old Korean boy, short brown hair, yellow t-shirt, navy pants`). 모든 장면 그림 생성에 같은 문장을 넣는다. 프로필의 "그림책에 이렇게 나와요" 미리보기는 성별별로 미리 준비한 캐릭터 이미지를 쓴다
+- **캐릭터 설명 (`character_desc`):** 프로필을 저장할 때 서버가 성별·나이로 영어 캐릭터 설명을 한 번 만들어 저장한다 (예: `a 7-year-old Korean boy, short brown hair, yellow t-shirt, navy pants`). 모든 장면 그림 생성에 같은 문장을 넣는다.
+    - 남자아이(BOY): `a {나이}-year-old Korean boy, short brown hair, yellow t-shirt, navy pants`
+    - 여자아이(GIRL): `a {나이}-year-old Korean girl, shoulder-length brown hair, pink t-shirt, navy pants`
+    - 성별이나 나이를 수정하면 다시 만들어 저장한다
+    - 프로필의 "그림책에 이렇게 나와요" 미리보기는 성별별로 미리 준비한 캐릭터 이미지를 쓴다
 - **동행자 설명:** 서버 상수로 고정한다. 엄마 = `a Korean mother with long brown hair, orange top`, 아빠 = `a Korean father with short black hair, blue shirt`
 - **이야기 제목:** 생성 시 `"{이름}이의 {장소} 가는 날"` 형식으로 서버가 만든다 (예: 서준이의 치과 가는 날). 이름 받침에 따라 '이'를 붙이거나 뺀다
 
@@ -143,6 +147,8 @@
 // 응답 201
 { "id": 1, "name": "서준", "age": 7, "gender": "BOY", "likes": "지하철, 공룡 책", "fears": ["SOUND", "WAITING"] }
 ```
+
+**PUT `/api/children/{childId}`** — 요청은 POST와 같고, 응답은 `200`에 POST와 같은 형식이다.
 
 **POST `/api/stories`** — 문장 생성까지 끝나면 응답한다. 그림은 `PENDING` 상태로 시작한다.
 
@@ -262,7 +268,7 @@
 ### F-01 회원가입·로그인·로그아웃 (Must) — S1
 
 - 입력: 이메일, 비밀번호(8자 이상)
-- 동작: 가입 시 비밀번호를 BCrypt 해시로 저장. 로그인 성공 시 세션 발급 후 S2(프로필 없으면 S3)로 이동. 로그아웃 시 세션 만료 후 S1로 이동
+- 동작: 가입 시 비밀번호를 BCrypt 해시로 저장. 로그인 성공 시 세션 발급 후 S2로 이동 (아이 프로필이 없어도 S2). 로그아웃 시 세션 만료 후 S1로 이동
 
 - [ ] 이미 가입된 이메일이면 "이미 사용 중인 이메일이에요" 표시
 - [x] 비밀번호가 틀리면 로그인되지 않고 오류 문구 표시
@@ -284,7 +290,7 @@
 ### F-03 이야기 만들기 (Must) ★ 핵심 — S4
 
 - 입력: 가는 곳(필수), 함께 가는 사람(필수), 장소 이름(선택, 20자 이내), 어떤 일로 가나요?(필수, 50자 이내), 장소 사진(선택, 최대 3장), 장소에 대해 아는 것(선택, 200자 이내)
-- 자동 반영: 미리 알려줄 것 = 프로필의 fears, 견디는 방법 = 프로필의 likes, 지난번 기록 = 같은 `place_type` 이야기의 최근 방문 기록 3개. 오른쪽 요약 패널에 이 값을 그대로 보여 준다
+- 자동 반영: 미리 알려 줄 것 = 프로필의 fears, 견디는 방법 = 프로필의 likes, 지난번 기록 = 같은 `place_type` 이야기의 최근 방문 기록 3개. 오른쪽 요약 패널에 이 값을 그대로 보여 준다
 - 동작:
     1. 사진은 프런트에서 줄여 `POST /api/uploads`로 먼저 올리고 `imageId`를 받음
     2. `POST /api/stories` → 서버가 6장 규칙대로 문장 프롬프트를 조립해 Groq 호출 → JSON 파싱 → 규칙 점검 → 통과하면 `stories`, `story_pages` 저장(`image_status=PENDING`) → 응답
@@ -339,10 +345,10 @@
 
 ### F-06 홈 (아이의 책장) (Must) — S2
 
-- 동작: 왼쪽에 아이 프로필 카드와 새 이야기 안내 카드, 오른쪽에 "OO이의 책장" 이야기 카드를 최신순으로 표시. 카드에는 표지(1쪽 그림), 제목, 만든 날짜·동행자·쪽 수, 다녀왔는지 상태. 카드를 누르면 S5로 이동
+- 동작: 왼쪽에 아이 프로필 카드와 새 이야기 안내 카드, 오른쪽에 "OO이의 책장" 이야기 카드를 최신순으로 표시. 카드에는 표지(1쪽 그림), 제목, 만든 날짜·동행자·쪽 수, 다녀왔는지 상태. 카드를 누르면 S5로 이동. 아이 프로필이 없으면 프로필 카드 자리에 아이 등록 안내와 "아이 등록하기" 버튼(→ S3)을 보여 준다
 
 - [ ] 다른 계정으로 로그인하면 내 아이·이야기가 보이지 않음
-- [ ] 가입 직후(아이 없음) `/api/home`이 `200`과 `child: null`을 주고, 화면은 S3(아이 프로필)으로 이동
+- [ ] 가입 직후(아이 없음) `/api/home`이 `200`과 `child: null`을 주고, 화면은 S2에 머물며 아이 등록 안내를 보여 줌. "아이 등록하기"를 누르면 S3으로 이동
 - [ ] 존재하지 않는 `childId`로 요청하면 `404 CHILD_NOT_FOUND`
 - [ ] 이야기가 없으면 "처음 가는 곳을 알려 주면 그림책을 만들어 드려요" 빈 상태 표시
 - [ ] 1쪽 그림이 아직 없으면 장소 종류별 기본 표지를 보여 줌
@@ -380,7 +386,7 @@ LLM에서는 정해진 JSON만 받고, 서버가 규칙으로 점검한 뒤에�
       "sentenceType": "HELP",
       "guideLine": "기다리는 동안 책을 보면 금방이야.",
       "sceneType": "WAIT",
-      "sceneDesc": "the boy sitting on a waiting room sofa reading a subway picture book, mother sitting next to him, small TV on the wall"
+      "sceneDesc": "the child sits on a waiting room sofa reading a subway picture book, the mother sits next to the child, small TV on the wall"
     }
   ]
 }
@@ -407,18 +413,33 @@ LLM에서는 정해진 JSON만 받고, 서버가 규칙으로 점검한 뒤에�
 - 프롬프트 조립 (쪽마다):
 
 ```
+[장면] {story_pages.scene_desc}  ← 맨 앞에 두어 그 쪽 문장 내용을 가장 크게 반영
+[주인공] The child: {children.character_desc}, calm and relaxed expression.
+[직원] (직원이 일하는 장면에만, 이때 [동행자]는 넣지 않음) The {dentist|hairdresser|cashier}: {장소·동행자별 직원 고정 설명}.
+The {staff} is the only adult in the picture and is the one doing the work; no mother, no father and no
+other parent in this picture.
+[동행자] (직원이 일하는 장면이 아니고 scene_desc에 mother/father가 나오는 쪽에만) The {mother|father}: {엄마 또는 아빠 고정 설명}.
+Draw exactly one {mother|father} in the picture. The {mother|father} is the child's parent, not a staff
+member: no uniform, no gown, no tools, and does not treat, cut hair or work at the counter.
+[장소 참고] (업로드 사진이 있을 때) match the colors, furniture layout and atmosphere of the reference
+place photos, do not draw any real people from the photos
+[일관성] (2쪽 이후) use the first reference image only to keep the same faces, hair, clothes and drawing
+style; do not copy its composition or background, and draw only the people described for this scene
 [고정 스타일] flat 2D cartoon illustration in a simple children's picture book style, not a photo,
 thick clean dark outlines, flat soft colors with very little shading, simple round faces with dot eyes
 and rosy cheeks, few details, simple background, crayon texture, calm and friendly mood, no scary elements
-[주인공] {children.character_desc}, calm and relaxed expression
-[동행자] {엄마 또는 아빠 고정 설명}
-[장면] {story_pages.scene_desc}
-[장소 참고] (업로드 사진이 있을 때) match the colors, furniture layout and atmosphere of the reference
-place photos, do not draw any real people from the photos
-[일관성] (2쪽 이후) keep the same characters and drawing style as the first reference image
+[글자 금지] wordless illustration: no speech bubbles, no thought bubbles, no captions, no letters, no text anywhere in the picture
 ```
 
-- 참고 이미지 순서: `input_image_0` = 1쪽 그림(2쪽 이후에만), 나머지 = 업로드 사진 (총 4장 이하)
+- 동행자는 보호자 역할만 한다. 문장 생성(6-1)에서 치료·머리 자르기·계산은 직원이 하는 것으로 쓰고, 직원은 동행자와 성별·생김새·옷이 다르게 적는다 (아빠와 가면 여자 직원, 엄마와 가면 남자 직원)
+- 직원이 일하는 장면(치과: CHAIR·TOOL_SOUND·LIGHT·TOUCH, 미용실: CHAIR·GOWN·TOOL_SOUND·TOUCH·WASH_DRY, 마트: PAY)에는 동행자를 그리지 않는다. 어른이 둘이면 그림 AI가 보호자에게 가위·기구를 쥐여 주는 일이 생기기 때문이다
+    - 문장 생성(6-1)에서 이 장면의 `scene_desc`에는 동행자를 쓰지 않고 직원을 반드시 적게 한다
+    - 그래도 `scene_desc`에 동행자가 나오면 서버가 그 부분("the father and", "while the father ...", "the father ... while" 앞부분)을 지우고, 지울 수 없는 문장은 뺀다
+    - 동행자 설명 대신 [직원] 줄을 넣는다. 직원 생김새는 `prompts/scene-staff-desc.txt`에 장소·동행자별로 고정 (아빠와 가면 여자 직원, 엄마와 가면 남자 직원)
+    - 1쪽 그림도 참고로 넣지 않는다 (1쪽의 보호자 얼굴이 직원에게 옮겨 가지 않게)
+- 동행자는 모든 쪽에 나오지 않아도 된다. 문장 생성(6-1)에서 `scene_desc`에 동행자가 그 장면에 있을 때만 "the mother"/"the father"를 한 번 쓰게 하고, 그림 프롬프트는 그 단어가 있을 때만 동행자 설명을 붙인다
+
+- 참고 이미지 순서: `input_image_0` = 1쪽 그림(2쪽 이후, **동행자를 그리는 쪽에만**), 나머지 = 업로드 사진 (총 4장 이하). 동행자가 없는 쪽에 1쪽 그림을 넣으면 1쪽의 엄마·아빠 얼굴이 치과 의사·미용사에게 옮겨 가므로 넣지 않는다
 - 비동기 처리: Spring `@Async` + 스레드 풀(동시 4개). 각 쪽의 결과를 받는 즉시 저장하고 상태를 바꾼다
 - 모델 이름·이미지 크기·스타일 문장은 설정 파일로 분리한다
 - 프롬프트와 응답 원문(그림은 저장 여부만)은 개발 중 로그로 남겨 회고·스터디 문서의 근거로 사용한다
@@ -469,10 +490,27 @@ place photos, do not draw any real people from the photos
 | 2026-12-04 | F-04 | 그림책 수정은 본문 문장(텍스트)만 가능, 장면 그림·처음이 한마디는 변경 불가. 장면 다시 그리기 제외 | 수정 범위를 단순하게 유지 |
 | 2026-12-04 | F-06 | 아이가 없을 때 `/api/home`은 `200`과 `child: null`을 반환, 지정한 `childId`가 없을 때만 `404` | 가입 직후 아이가 없는 것은 정상 상태이므로 에러로 다루지 않음 |
 | 2026-12-04 | F-01, F-06 | (임시) 프런트가 `GET /api/home`의 404를 '로그인함, 아이 없음'으로 처리 | 백엔드에 `/api/home`이 아직 없어 화면 로그인 연결을 확인하기 위함. bombom-be#14 배포 후 제거 |
+| 2026-12-04 | F-03 | 규칙 점검의 힘들어하는 것 → 장면 매핑을 장소별로 확정 (치과: SOUND→TOOL_SOUND, WAITING→WAIT, LIGHT→LIGHT, TOUCH→TOUCH / 미용실: SOUND→TOOL_SOUND·WASH_DRY, WAITING→WAIT, TOUCH→TOUCH·GOWN·WASH_DRY / 마트: WAITING→LINE_UP, CROWD→CROWD). 그 밖의 조합은 장소와 관련 없는 것으로 보고 점검하지 않음. 금지 표현 목록은 `prompts/forbidden-phrases.txt` | 6-1의 매핑이 예시(등)로만 적혀 있어 PRD 5장 장소별 걱정 포인트 기준으로 정함 |
+| 2026-12-04 | F-02 | 여자아이 `character_desc` 문구를 `a {나이}-year-old Korean girl, shoulder-length brown hair, pink t-shirt, navy pants`로 정함. `PUT /api/children/{childId}` 응답은 POST와 같은 형태로 `200` | 스펙에 남자아이 예시와 POST 응답만 있었음 |
+| 2026-12-04 | F-02 | fears 중복은 보낸 순서를 유지하며 하나만 저장, 이름·좋아하는 것은 앞뒤 공백을 지우고 저장(지운 뒤 빈 좋아하는 것은 `null`) | 입력값 정리 |
+| 2026-12-04 | F-02 | 계정당 아이 1명 제한은 DB 제약 없이 서버에서 사용자 행을 잠근 뒤 확인 | DB는 1:N 유지, 동시 등록 방지 |
+| 2026-12-04 | F-04 | `DELETE /api/stories/{storyId}/pages/{pageNo}` 응답은 `200`에 쪽을 뺀 뒤의 이야기 전체(`GET /api/stories/{storyId}`와 같은 형식). PATCH `text`는 필수(공백만이면 400 `VALIDATION_FAILED`), 앞뒤 공백을 지우고 저장, 길이 제한 없음(컬럼 TEXT). 지운 쪽의 장면 그림(images 행)은 지우지 않음 | 스펙에 DELETE 응답·PATCH 입력 조건이 없었음. 번호가 당겨진 결과를 프런트가 바로 그릴 수 있게 함 |
+| 2026-12-04 | F-06 | `GET /api/home`: `childId` 생략 시 "첫 번째 아이"는 계정의 아이 중 `id`가 가장 작은 아이. 이야기 최신순은 `created_at` 내림차순, 같으면 `id` 내림차순. `createdAt`은 `Asia/Seoul` 기준 날짜(`YYYY-MM-DD`). `pageCount`는 현재 남은 쪽 수. `coverImageUrl`은 현재 1쪽(`page_no=1`, 쪽을 빼면 당겨진 새 1쪽)의 그림이 `DONE`이고 `image_id`가 있을 때만 `/api/images/{id}`, 아니면 `null`. `childId` 형식 오류는 400 `VALIDATION_FAILED` | 스펙에 첫 번째 아이·정렬 동점·표지 조건이 정해져 있지 않았음 |
+| 2026-12-04 | F-03 | 문장 생성이 재생성 후에도 실패하면 이야기를 저장하지 않고 `502 AI_TEXT_FAILED`만 응답 (`text_status=FAILED` 행을 남기지 않음). 저장되는 이야기는 항상 `DONE` | 실패한 빈 이야기가 홈 책장에 쌓이지 않게 함. 프런트는 `AI_TEXT_FAILED`를 받으면 "다시 만들기"를 보여 줌 |
+| 2026-12-04 | F-03 | 문장 생성 모델 기본값 `openai/gpt-oss-120b` (Groq, JSON 모드). `GROQ_MODEL` 환경 변수로 바꿀 수 있음 | 스펙에 모델이 정해져 있지 않음. 한국어 품질을 보고 교체 |
+| 2026-12-04 | F-01, F-06 | 로그인 후 첫 화면을 항상 S2로 변경. 아이가 없으면 S3으로 바로 보내지 않고 S2에 아이 등록 안내와 "아이 등록하기" 버튼을 보여 줌. API는 바뀌지 않음 | 로그인 후 홈을 거치지 않고 프로필 화면으로 바로 가면 홈이 없는 것처럼 보여 어색함 |
+| 2026-12-04 | F-03 | 장면 그림 참고 이미지(업로드 사진, 1쪽 그림)를 긴 변 500px 이하 JPEG로 줄여서 보냄. Cloudflare 실패 로그에 HTTP 상태와 오류 메시지를 남김 | FLUX.2 klein은 입력 이미지가 512x512보다 작아야 해서, 원본 사진을 그대로 보내면 400으로 모든 쪽의 그림이 실패함 (#37) |
+| 2026-12-04 | F-03 | Cloudflare 요청 주소에서 모델 이름의 `/`를 인코딩하지 않고 경로 그대로 붙임 | URI 템플릿 변수로 넣으면 `%2F`로 바뀌어 Cloudflare가 400 "No route for that URI"를 주고 모든 장면 그림이 실패함 (#40) |
+| 2026-12-04 | F-03 | 장면 그림 프롬프트: 장면 설명을 맨 앞에, 동행자 설명은 장면에 동행자가 있는 쪽에만 붙이고 "한 명만" 명시, 1쪽 참고 그림은 동행자가 나오는 쪽에만 넣고 생김새·그림체에만 사용, 다른 어른은 동행자와 다른 생김새로 적기, 말풍선·글자 금지 추가. 문장 프롬프트의 sceneDesc 규칙도 같은 기준으로 변경 | 그림이 문장과 맞지 않고, 엄마가 두 명 그려지거나 보호자가 모든 쪽에 고정으로 나오고, 말풍선이 생김 (#43) |
+| 2026-12-04 | F-03 | S4 화면 요소에서 "30초에서 1분쯤 걸려요" 안내 삭제. 생성 중에는 단계별 안내가 바뀌는 로딩 화면만 보여 줌. 성능 완료 조건(문장 30초 이내, 그림 1분 내외)은 그대로 | 실제 걸리는 시간이 매번 달라 안내한 시간과 어긋나고, 로딩 화면이 진행 상황을 알려 주므로 시간 안내가 필요 없음 |
 | 2026-12-04 | F-02·F-03·F-06 | 화면·문서의 "힘들어하는 것"을 "미리 알려 줄 것"으로 변경. 코드 값(`fears`)·DB 컬럼·AI 프롬프트 문장은 그대로 | 아이를 부정적으로 묘사하지 않고, 이 정보가 이야기에서 쓰이는 방식(미리 장면으로 알려 줌)과 맞추기 위해 |
 | 2026-12-04 | F-03 | 장면 그림 고정 스타일을 더 단순한 그림책 그림체(굵은 선, 단색 면, 단순한 얼굴, 단순한 배경)로 변경. 동행자는 보호자 역할만 하고 치료·머리 자르기·계산은 직원이 하도록 문장·그림 프롬프트에 명시 | 그림이 복잡하다는 의견, 아빠가 치과 치료를 하는 그림이 나옴 |
 | 2026-12-04 | F-05 | 다녀온 뒤 기록의 "힘들었던 점"을 "다음에 더 알려 줄 것"으로 변경. 코드 값(`hardPoints`)·DB 컬럼·AI 프롬프트 문장은 그대로 | 기록 문구를 아이를 부정적으로 묘사하지 않게 순화 |
+| 2026-12-04 | F-03 | 직원이 일하는 장면(치과 진료·미용실 머리 자르기·마트 계산)에는 보호자를 그리지 않고 직원만 그림. 장면 설명의 보호자 부분을 서버가 지우고, 직원 생김새를 고정 문장으로 넣고, 1쪽 그림 참고도 넣지 않음 | 프롬프트로 지시해도 배포된 미용실 이야기에서 아빠가 머리를 자르는 그림이 나옴 (#53) |
 | 2026-12-04 | F-01 | 회원가입(`POST /api/auth/signup`, S1 가입 모드)은 MVP 시연에서 미룸. 관리자 계정(배포는 환경 변수)으로만 로그인하고, S1의 회원가입 버튼은 숨김 | 이야기 생성·기록 흐름을 먼저 완성하기로 함. 회원가입은 남은 한계로 기록 |
 | 2026-12-04 | F-03·F-04 | 그림 실패 시 장면 종류별 기본 그림 대신 기본 일러스트 1장(`drawing.jpg`)을 보여 줌. 그리는 중에는 붓을 흔드는 처음이와 "그림을 그리는 중이에요" 표시. 문장 생성 2번 실패 체크 항목을 #487 결정(저장하지 않고 502)에 맞춤 | CLAUDE.md 6장 기본 일러스트 규칙(1장)과 맞추고, 구현된 화면 문구로 정리 |
+| 2026-12-04 | 0장 | 콜드 스타트 대응: 10분마다 헬스 체크를 부르는 GitHub Actions 추가, Docker 실행 단계에서 jar 풀기·CDS(시작 클래스 캐시)·`TieredStopAtLevel=1` 적용 | 무료 서버(CPU 0.15)가 깨어날 때 105~115초가 걸리고, 켜지다 멈춘 적도 있음 |
 | 2026-12-04 | 0장·5장 | 서버를 Spring Boot 4로 표기(실제 4.2.0). 5장·7장 완료 조건은 배포 URL 확인 기록이 있는 항목만 체크 | 문서와 실제 버전이 달랐고, 완료 조건이 모두 비어 있어 확인한 것과 안 한 것을 구분할 수 없었음 |
+| 2026-12-05 | F-03 | Groq가 429(사용량 초과)를 주면 `retry-after`만큼(없으면 3초, 최대 10초) 기다렸다 재시도. 실패 로그에 HTTP 상태를, 429일 때는 Groq 오류 메시지(300자까지)도 남김 | 1분 토큰 한도에 걸리면 바로 재시도해도 또 429가 나서 이야기 생성이 실패함 (#72) |
 | 2026-12-05 | F-07 | 읽어주기: 더 자연스러운 한국어 음성을 먼저 고르고, 한 쪽을 다 읽으면 다음 쪽으로 넘겨 이어 읽음 (마지막 쪽에서 멈춤). 직접 쪽을 넘기면 멈추는 것은 그대로 | 기본으로 고른 음성이 딱딱하고, 쪽마다 버튼을 다시 눌러야 해서 아이와 함께 듣기 불편함 |
+| 2026-12-05 | 문서 | S1 회원가입 버튼을 "MVP에서는 숨김"으로 표기, 6-1 출력 예시의 `sceneDesc`를 "the child"·"the mother" 규칙에 맞춤, "미리 알려 줄 것" 띄어쓰기 통일 | 화면과 문장 생성 규칙이 바뀐 뒤 예전 표현이 남아 있었음 |
